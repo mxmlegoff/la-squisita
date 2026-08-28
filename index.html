@@ -8,8 +8,8 @@
      SEO — Balises essentielles
 ════════════════════════════════════════════════ -->
 <title>La Squisita — Pizzas Artisanales | Camion Pizza Eure-et-Loir (28)</title>
-<meta name="description" content="La Squisita, camion de pizzas artisanales en Eure-et-Loir. Pizzas faites maison, pâte artisanale et produits frais. Passage à Nogent-le-Phaye, Santeuil, Boisville, Bailleau-le-Pin, Cernay, Dénonville. Privatisation pour événements.">
-<meta name="keywords" content="pizza, camion pizza, pizzeria ambulante, pizza artisanale, Eure-et-Loir, 28, Nogent-le-Phaye, Santeuil, Boisville, Bailleau-le-Pin, Cernay, Dénonville, pizza faite maison, pizza Chartres, pizza Centre-Val de Loire, La Squisita">
+<meta name="description" content="La Squisita, camion de pizzas artisanales en Eure-et-Loir. Pizzas faites maison, pâte artisanale et produits frais. Passage à Nogent-le-Phaye, Santeuil, Bouville, Boisville, Bailleau-le-Pin, Cernay, Denonville. Privatisation pour événements.">
+<meta name="keywords" content="pizza, camion pizza, pizzeria ambulante, pizza artisanale, Eure-et-Loir, 28, Nogent-le-Phaye, Santeuil, Bouville, Boisville, Bailleau-le-Pin, Cernay, Denonville, pizza faite maison, pizza Chartres, pizza Centre-Val de Loire, La Squisita">
 <meta name="author" content="La Squisita">
 <meta name="robots" content="index, follow">
 <meta name="geo.region" content="FR-28">
@@ -65,8 +65,8 @@
   "currenciesAccepted": "EUR",
   "paymentAccepted": "Espèces, Carte bancaire",
   "areaServed": [
-    "Nogent-le-Phaye", "Santeuil", "Boisville-la-Saint-Père",
-    "Bailleau-le-Pin", "Cernay", "Dénonville", "Eure-et-Loir"
+    "Nogent-le-Phaye", "Santeuil", "Bouville", "Boisville-la-Saint-Père",
+    "Bailleau-le-Pin", "Cernay", "Denonville", "Eure-et-Loir"
   ],
   "address": {
     "@type": "PostalAddress",
@@ -92,12 +92,12 @@
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Wednesday",
-      "name": "Cernay ou Dénonville (semaines alternées)"
+      "name": "Cernay ou Denonville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Thursday",
-      "name": "Santeuil"
+      "name": "Santeuil ou Bouville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
@@ -1997,8 +1997,9 @@
     { day: 2, hour: 18, week: 'A', lieu: 'Boisville-la-Saint-Père' },
     { day: 2, hour: 18, week: 'B', lieu: 'Bailleau-le-Pin'         },
     { day: 3, hour: 18, week: 'A', lieu: 'Cernay'                  },
-    { day: 3, hour: 18, week: 'B', lieu: 'Dénonville'              },
-    { day: 4, hour: 18, week: '*', lieu: 'Santeuil'                },
+    { day: 3, hour: 18, week: 'B', lieu: 'Denonville'              },
+    { day: 4, hour: 18, week: 'A', lieu: 'Santeuil'                },
+    { day: 4, hour: 18, week: 'B', lieu: 'Bouville'                },
     { day: 5, hour: 18, week: '*', lieu: 'Nogent-le-Phaye'         },
   ];
 
@@ -2010,7 +2011,7 @@
   }
 
   function getWeekType(d) {
-    return getISOWeek(d) % 2 === 0 ? 'B' : 'A';
+    return getISOWeek(d) % 2 === 0 ? 'A' : 'B';
   }
 
   function findNextPassage() {
