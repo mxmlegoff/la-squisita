@@ -176,6 +176,9 @@ input,select,textarea{font:16px Figtree,sans-serif;min-height:46px;border-radius
 textarea{min-height:96px;resize:vertical}
 .out{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:16px;display:none}
 .out.show{display:grid;gap:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{margin:0;font-weight:600}.msg.ok{color:var(--basil)}.msg.err{color:var(--red2)}
+form{position:relative}
 .out pre{white-space:pre-wrap;margin:0;font:15px/1.5 Figtree,sans-serif}
 .out .row{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:860px){.evt .in{grid-template-columns:minmax(0,1fr)}}
@@ -360,16 +363,19 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <label>Date souhaitée<input id="fDate" type="date"></label>
       <label>Nombre d'invités<input id="fNb" type="number" min="1" inputmode="numeric" placeholder="ex. 60"></label>
       <label>Commune<input id="fLieu" type="text" placeholder="ex. Chartres"></label>
-      <label class="full">Votre nom<input id="fNom" type="text" autocomplete="name"></label>
-      <label class="full">Précisions<textarea id="fMsg" placeholder="Horaires, formule, contraintes…"></textarea></label>
-      <button class="btn p full" type="submit">Préparer ma demande</button>
-      <div class="out" id="out" aria-live="polite">
+      <label>Votre nom<input id="fNom" type="text" autocomplete="name" required maxlength="60"></label>
+      <label>Votre téléphone<input id="fTel" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78"></label>
+      <label class="hp" aria-hidden="true">Site<input id="fSite" type="text" tabindex="-1" autocomplete="off"></label>
+      <label class="full">Précisions<textarea id="fMsg" maxlength="600" placeholder="Horaires, formule, contraintes…"></textarea></label>
+      <button class="btn p full" type="submit" id="send">Envoyer ma demande</button>
+      <p class="full msg" id="fStatus" role="status" aria-live="polite"></p>
+      <div class="out" id="out">
+        <p><b>L'envoi n'a pas abouti.</b> Envoyez-nous ce texte par SMS, ou appelez le 06 26 14 59 49.</p>
         <pre id="outTxt"></pre>
         <div class="row">
           <a class="btn p" id="sms" href="#">Envoyer par SMS</a>
           <button class="btn g" type="button" id="cp">Copier le texte</button>
         </div>
-        <small style="color:var(--mut)">Envoi au 06 26 14 59 49. Si le SMS ne s'ouvre pas, copiez le texte et envoyez-le depuis votre téléphone.</small>
       </div>
     </form>
   </div>
@@ -528,13 +534,27 @@ $('gPrev').addEventListener('click', () => step(-1)); $('gNext').addEventListene
 gal.addEventListener('keydown', e => { if(e.key==='ArrowLeft'){e.preventDefault();step(-1)} if(e.key==='ArrowRight'){e.preventDefault();step(1)} });
 
 /* ---------- Devis ---------- */
-$('devis').addEventListener('submit', e => {
+const say = (t, cls) => { const m = $('fStatus'); m.textContent = t; m.className = 'full msg ' + (cls||'') };
+$('devis').addEventListener('submit', async e => {
   e.preventDefault();
-  const d = $('fDate').value ? new Date($('fDate').value+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : 'à définir';
-  const txt = `Bonjour La Squisita,\nJe souhaite un devis pour : ${$('fType').value}\nDate : ${d}\nInvités : ${$('fNb').value||'?'}\nCommune : ${$('fLieu').value||'?'}\n${$('fMsg').value?'Précisions : '+$('fMsg').value+'\n':''}${$('fNom').value?'— '+$('fNom').value:''}`;
-  $('outTxt').textContent = txt;
-  $('sms').href = 'sms:+33626145949?&body=' + encodeURIComponent(txt);
-  $('out').classList.add('show');
+  const tel = $('fTel').value.trim(), nom = $('fNom').value.trim();
+  if (!nom) { say('Indiquez votre nom.', 'err'); $('fNom').focus(); return }
+  if (!/^[+0-9 .()-]{8,25}$/.test(tel)) { say('Indiquez un numéro de téléphone pour que nous puissions vous rappeler.', 'err'); $('fTel').focus(); return }
+  const d = $('fDate').value ? new Date($('fDate').value+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const data = {type:$('fType').value, date:d, nb:$('fNb').value, lieu:$('fLieu').value, nom, tel, msg:$('fMsg').value, site:$('fSite').value};
+  $('send').disabled = true; $('out').classList.remove('show'); say('Envoi en cours…');
+  try {
+    const r = await fetch('/api/devis', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    $('devis').reset();
+    say('Merci ! Votre demande est envoyée, nous vous rappelons rapidement.', 'ok');
+  } catch (err) {
+    const txt = `Bonjour La Squisita,\nJe souhaite un devis pour : ${data.type}\nDate : ${d||'à définir'}\nInvités : ${data.nb||'?'}\nCommune : ${data.lieu||'?'}\n${data.msg?'Précisions : '+data.msg+'\n':''}— ${nom}, ${tel}`;
+    $('outTxt').textContent = txt;
+    $('sms').href = 'sms:+33626145949?&body=' + encodeURIComponent(txt);
+    $('out').classList.add('show'); say('');
+  } finally { $('send').disabled = false }
 });
 $('cp').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('outTxt').textContent); $('cp').textContent='Texte copié' }
