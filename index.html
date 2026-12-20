@@ -365,15 +365,17 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <label>Commune<input id="fLieu" type="text" placeholder="ex. Chartres"></label>
       <label>Votre nom<input id="fNom" type="text" autocomplete="name" required maxlength="60"></label>
       <label>Votre téléphone<input id="fTel" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78"></label>
+      <label class="full">Votre e-mail (facultatif)<input id="fMail" type="email" autocomplete="email" placeholder="pour recevoir le devis par e-mail"></label>
       <label class="hp" aria-hidden="true">Site<input id="fSite" type="text" tabindex="-1" autocomplete="off"></label>
       <label class="full">Précisions<textarea id="fMsg" maxlength="600" placeholder="Horaires, formule, contraintes…"></textarea></label>
       <button class="btn p full" type="submit" id="send">Envoyer ma demande</button>
       <p class="full msg" id="fStatus" role="status" aria-live="polite"></p>
       <div class="out" id="out">
-        <p><b>L'envoi n'a pas abouti.</b> Envoyez-nous ce texte par SMS, ou appelez le 06 26 14 59 49.</p>
+        <p><b>L'envoi n'a pas abouti.</b> Envoyez-nous ce texte par e-mail à nathbau72@gmail.com ou par SMS, ou appelez le 06 26 14 59 49.</p>
         <pre id="outTxt"></pre>
         <div class="row">
-          <a class="btn p" id="sms" href="#">Envoyer par SMS</a>
+          <a class="btn p" id="mail" href="#">Envoyer par e-mail</a>
+          <a class="btn g" id="sms" href="#">Par SMS</a>
           <button class="btn g" type="button" id="cp">Copier le texte</button>
         </div>
       </div>
@@ -534,6 +536,8 @@ $('gPrev').addEventListener('click', () => step(-1)); $('gNext').addEventListene
 gal.addEventListener('keydown', e => { if(e.key==='ArrowLeft'){e.preventDefault();step(-1)} if(e.key==='ArrowRight'){e.preventDefault();step(1)} });
 
 /* ---------- Devis ---------- */
+// Clé Web3Forms (publique par conception) : reçue par e-mail sur web3forms.com pour nathbau72@gmail.com
+const W3F_KEY = '';
 const say = (t, cls) => { const m = $('fStatus'); m.textContent = t; m.className = 'full msg ' + (cls||'') };
 $('devis').addEventListener('submit', async e => {
   e.preventDefault();
@@ -541,18 +545,30 @@ $('devis').addEventListener('submit', async e => {
   if (!nom) { say('Indiquez votre nom.', 'err'); $('fNom').focus(); return }
   if (!/^[+0-9 .()-]{8,25}$/.test(tel)) { say('Indiquez un numéro de téléphone pour que nous puissions vous rappeler.', 'err'); $('fTel').focus(); return }
   const d = $('fDate').value ? new Date($('fDate').value+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : '';
-  const data = {type:$('fType').value, date:d, nb:$('fNb').value, lieu:$('fLieu').value, nom, tel, msg:$('fMsg').value, site:$('fSite').value};
+  const mail = $('fMail').value.trim();
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { say('Cette adresse e-mail semble incomplète.', 'err'); $('fMail').focus(); return }
+  const data = {type:$('fType').value, date:d, nb:$('fNb').value, lieu:$('fLieu').value, nom, tel, mail, msg:$('fMsg').value};
   $('send').disabled = true; $('out').classList.remove('show'); say('Envoi en cours…');
   try {
-    const r = await fetch('/api/devis', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    if (!W3F_KEY) throw new Error('cle');
+    const r = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify({
+      access_key: W3F_KEY,
+      subject: `Demande de devis : ${data.type} — ${nom}`,
+      from_name: 'Site La Squisita',
+      ...(mail ? {replyto: mail} : {}),
+      botcheck: $('fSite').value ? true : '',
+      'Événement': data.type, 'Date': d || 'à définir', 'Invités': data.nb || '?', 'Commune': data.lieu || '?',
+      'Nom': nom, 'Téléphone': tel, 'E-mail': mail || '—', 'Précisions': data.msg || '—'
+    })});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    if (!r.ok || !j.success) throw new Error(j.message || r.status);
     $('devis').reset();
     say('Merci ! Votre demande est envoyée, nous vous rappelons rapidement.', 'ok');
   } catch (err) {
-    const txt = `Bonjour La Squisita,\nJe souhaite un devis pour : ${data.type}\nDate : ${d||'à définir'}\nInvités : ${data.nb||'?'}\nCommune : ${data.lieu||'?'}\n${data.msg?'Précisions : '+data.msg+'\n':''}— ${nom}, ${tel}`;
+    const txt = `Bonjour La Squisita,\nJe souhaite un devis pour : ${data.type}\nDate : ${d||'à définir'}\nInvités : ${data.nb||'?'}\nCommune : ${data.lieu||'?'}\n${data.msg?'Précisions : '+data.msg+'\n':''}— ${nom}, ${tel}${mail?', '+mail:''}`;
     $('outTxt').textContent = txt;
     $('sms').href = 'sms:+33626145949?&body=' + encodeURIComponent(txt);
+    $('mail').href = 'mailto:nathbau72@gmail.com?subject=' + encodeURIComponent('Demande de devis') + '&body=' + encodeURIComponent(txt);
     $('out').classList.add('show'); say('');
   } finally { $('send').disabled = false }
 });
