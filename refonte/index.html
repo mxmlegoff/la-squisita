@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Squisita – refonte</title>
+<meta name="claude:search" content="Proposition de nouveau site pour un camion à pizzas artisanales. On y voit où passe le camion ce soir, la tournée de la semaine, la carte filtrable avec prix, une demande de devis pour événements et une FAQ. Style trattoria moderne en rouge tomate, vert basilic et blanc, avec de grandes photos de pizzas. Site vitrine de food truck, pizzeria ambulante.">
+<meta name="description" content="La Squisita, camion à pizzas artisanales en Eure-et-Loir. Pâte et sauce maison, produits frais. Mardi au vendredi dès 18h à Nogent-le-Phaye, Santeuil, Bouville, Boisville, Bailleau-le-Pin, Cernay, Denonville. Privatisation pour vos événements.">
+<link rel="icon" type="image/png" href="img/logo.png">
+<meta property="og:type" content="restaurant">
+<meta property="og:title" content="La Squisita — Pizzas artisanales en Eure-et-Loir">
+<meta property="og:description" content="Camion-pizzeria artisanal : tout est fait maison. Du mardi au vendredi dans vos villages, et chez vous pour vos événements.">
+<meta property="og:image" content="img/camion.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FoodEstablishment","name":"La Squisita","servesCuisine":["Pizza","Italienne"],"priceRange":"€€","telephone":"+33626145949","paymentAccepted":"Espèces, Carte bancaire","image":"img/camion.jpg","logo":"img/logo.png","address":{"@type":"PostalAddress","addressRegion":"Eure-et-Loir","addressCountry":"FR"},"areaServed":["Nogent-le-Phaye","Santeuil","Bouville","Boisville-la-Saint-Père","Bailleau-le-Pin","Cernay","Denonville"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"18:00","closes":"21:30"}],"sameAs":["https://www.facebook.com/share/1BA8FNJGT1/","https://www.instagram.com/la_squisita28"]}
+</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#161211);--ink:light-dark(#1d1716,#f6efe9);--mut:light-dark(#6a5f5b,#b9aca5);
+  --red:#c8161d;--red2:light-dark(#9e0f15,#e2393f);--basil:light-dark(#2d6a35,#6fbf78);
+  --soft:light-dark(#f7f2ee,#221b19);--line:light-dark(#eadfd8,#352b28);--card:light-dark(#fff,#1d1716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,5vw,50px);letter-spacing:-.01em}
+h3{font-size:21px;font-weight:600}
+a{color:inherit}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,96px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mut);max-width:60ch;margin-top:14px;font-size:17px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font:700 16px Figtree,sans-serif}
+.btn.p{background:var(--red);color:#fff}.btn.p:hover{background:#a30f15}
+.btn.g{border-color:currentColor;background:transparent;color:inherit}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--basil);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;gap:18px;height:68px;padding-inline:max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Fraunces,serif;font-weight:800;font-size:20px}
+.brand img{width:44px;height:44px;border-radius:50%;background:#000}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500;color:var(--mut)}
+nav a:hover{color:var(--ink);background:var(--soft)}
+header .btn{min-height:44px;padding:0 16px}
+@media(max-width:860px){nav{display:none}header .btn{margin-left:auto}}
+@media(max-width:700px){header .btn{display:none}}
+
+/* hero */
+.hero{background:var(--red);color:#fff;padding-block:clamp(36px,6vw,80px) 0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.02em}
+.hero .sub{font-size:19px;max-width:44ch;margin-top:18px;opacity:.92}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .btn.p{background:#fff;color:var(--red)}.hero .btn.p:hover{background:#ffe9e6}
+.hero .txt{padding-bottom:clamp(36px,6vw,80px)}
+.photo{position:relative;align-self:stretch;min-height:380px}
+.photo .main{position:absolute;inset:0 0 0 0;border-radius:28px 28px 0 0;overflow:hidden}
+.photo .main img{width:100%;height:100%;object-fit:cover}
+.photo .tag{position:absolute;left:-18px;bottom:28px;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 18px;box-shadow:0 18px 40px #0004;max-width:250px}
+.photo .tag b{display:block;font-family:Fraunces,serif;font-size:18px}
+.photo .tag span{font-size:14px;color:var(--mut)}
+.live{margin-top:30px;background:#0000002a;border:1px solid #ffffff38;border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;max-width:520px}
+.dot{width:14px;height:14px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 6px #ffd16633;grid-row:span 2}
+.live.on .dot{background:#5be37d;box-shadow:0 0 0 6px #5be37d33;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #5be37d00}}
+.live small{opacity:.85;font-size:14px}
+.live strong{font-family:Fraunces,serif;font-size:24px;font-weight:600}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.photo{min-height:360px;margin-inline:calc(-1*max(5vw,16px))}.photo .main{border-radius:0}.photo .tag{left:16px}.hero .txt{padding-bottom:0}}
+
+/* promises */
+.prom{background:var(--ink);color:var(--bg);padding-block:22px}
+.prom ul{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:10px 34px;justify-content:center;max-width:1240px}
+.prom li{display:flex;gap:10px;align-items:center;font-weight:500}
+.prom svg{color:#ff6b6b}
+
+/* tournée */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:34px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:var(--mut);font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px #0002}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.day{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--card);display:flex;flex-direction:column;gap:6px;position:relative}
+.day .d{font-weight:700;color:var(--mut);font-size:15px}
+.day h3{font-size:clamp(21px,2.2vw,26px);font-weight:800}
+.day .a{color:var(--mut);font-size:15px}
+.day .h{margin-top:auto;padding-top:14px;font-weight:700;color:var(--basil)}
+.day.today{background:var(--red);border-color:var(--red);color:#fff}
+.day.today .d,.day.today .a{color:#ffe3e0}.day.today .h{color:#fff}
+.day .pill{position:absolute;top:16px;right:16px;background:#fff;color:var(--red);font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
+.day.past{opacity:.55}
+.note{margin-top:20px;color:var(--mut);font-size:15px}
+@media(max-width:900px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.days{grid-template-columns:minmax(0,1fr)}}
+
+/* carte */
+#carte{background:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{margin-left:auto;position:relative;flex:1 1 220px;max-width:320px}
+.search input{width:100%;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px 0 42px;font:16px Figtree,sans-serif}
+.search svg{position:absolute;left:14px;top:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.pz{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:18px;display:flex;gap:16px;align-items:flex-start}
+.pz img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.pz .t b{flex:1}
+.pz .b{display:flex;flex-direction:column;gap:8px;flex:1;align-self:stretch}
+.pz .t{display:flex;gap:12px;align-items:center;min-height:56px}
+.pz .t b{font-family:Fraunces,serif;font-size:22px;font-weight:800}
+.pz .pr{font-weight:700;font-size:18px;color:var(--red2);white-space:nowrap}
+.pz p{color:var(--mut);font-size:15px}
+.pz .after{color:var(--ink)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.bd{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft)}
+.bd.v{color:var(--basil)}.bd.c{color:var(--red2)}.bd.o{background:#fff1c9;color:#7a5200}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.perso{margin-top:22px;color:var(--mut)}
+
+/* commander */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:34px}
+.step{border-top:4px solid var(--red);padding-top:18px}
+.step .n{font-family:Fraunces,serif;font-size:56px;font-weight:800;color:var(--red);line-height:1}
+.step h3{margin:10px 0 6px}
+.step p{color:var(--mut)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.call{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.call .num{font-family:Fraunces,serif;font-size:clamp(30px,4vw,44px);font-weight:800;text-decoration:none}
+
+/* histoire */
+.story .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.story .pics{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.story .pics img{border-radius:22px;width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.story .pics img:first-child{aspect-ratio:auto}
+.story p{color:var(--mut);margin-top:16px;max-width:58ch}
+.figs{display:flex;flex-wrap:wrap;gap:34px;margin-top:30px}
+.figs b{display:block;font-family:Fraunces,serif;font-size:46px;color:var(--red);line-height:1}
+.figs span{color:var(--mut);font-size:15px}
+@media(max-width:860px){.story .in{grid-template-columns:minmax(0,1fr)}}
+
+/* galerie */
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78%,340px);margin:0;scroll-snap-align:start}
+.gal img{border-radius:20px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.gal figcaption{margin-top:8px;font-weight:600}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+
+/* événements */
+.evt{background:#24572b;color:#fff}
+.evt .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+.evt .lead{color:#dcefdf}
+.evt img{border-radius:22px;margin-top:28px;aspect-ratio:16/10;object-fit:cover;width:100%}
+.occ{display:grid;gap:14px;margin-top:26px}
+.occ div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+.occ svg{grid-row:span 2;color:#ffd166;margin-top:3px}
+.occ b{font-size:17px}.occ span{color:#dcefdf;font-size:15px}
+form{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-self:start}
+form h3{grid-column:1/-1;font-size:26px;font-weight:800}
+form .full{grid-column:1/-1}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px Figtree,sans-serif;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.out{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:16px;display:none}
+.out.show{display:grid;gap:12px}
+.out pre{white-space:pre-wrap;margin:0;font:15px/1.5 Figtree,sans-serif}
+.out .row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:860px){.evt .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
+
+/* faq */
+.faq .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}
+details{border-bottom:1px solid var(--line);padding-block:6px}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--red);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut);padding-bottom:16px;max-width:62ch}
+@media(max-width:860px){.faq .in{grid-template-columns:minmax(0,1fr)}}
+
+/* footer */
+footer{background:#120d0c;color:#f3e9e3}
+footer .in{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:32px}
+footer img{width:120px;border-radius:16px}
+footer h4{margin:0 0 12px;font-size:15px;color:#b8a9a2;font-weight:600}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+.copy{max-width:1240px;margin:40px auto 0;padding-top:20px;border-top:1px solid #ffffff1c;color:#a8988f;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:860px){footer .in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* barre mobile */
+.mbar{display:none}
+@media(max-width:700px){
+  .mbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  .mbar .btn{justify-content:center;padding:0 10px}
+  body{padding-bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tel" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21l1.6-7L2 9.3l7-.7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<header>
+  <div class="in">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="Logo La Squisita">La Squisita</a>
+    <nav aria-label="Navigation principale">
+      <a href="#tournee">Tournée</a><a href="#carte">La carte</a><a href="#commander">Commander</a><a href="#histoire">Notre histoire</a><a href="#evenements">Événements</a><a href="#faq">Infos</a>
+    </nav>
+    <a class="btn p" href="tel:+33626145949"><svg class="i"><use href="#i-tel"/></svg>06 26 14 59 49</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero band" style="padding-bottom:0">
+  <div class="in">
+    <div class="txt">
+      <h1>La pizza artisanale qui vient jusqu'à votre village</h1>
+      <p class="sub">Pâte pétrie à la main, sauce tomate mijotée, garnitures préparées maison. Du mardi au vendredi en Eure-et-Loir, dès 18h.</p>
+      <div class="live" id="live" aria-live="polite">
+        <span class="dot"></span>
+        <small id="liveTop">Prochain passage</small>
+        <strong id="liveWhere">…</strong>
+      </div>
+      <div class="cta">
+        <a class="btn p" href="tel:+33626145949"><svg class="i"><use href="#i-tel"/></svg>Commander par téléphone</a>
+        <a class="btn g" href="#carte">Voir la carte</a>
+      </div>
+    </div>
+    <div class="photo">
+      <div class="main"><img src="img/p-stromboli.jpg" alt="Pizza Stromboli : burrata, coppa, roquette et parmesan"></div>
+      <div class="tag"><b>Stromboli</b><span>Burrata, coppa, parmesan, roquette · sur commande la veille</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="prom band" style="padding-block:20px">
+  <ul>
+    <li><svg class="i"><use href="#i-ok"/></svg>Pâte artisanale maison</li>
+    <li><svg class="i"><use href="#i-ok"/></svg>Produits frais sélectionnés</li>
+    <li><svg class="i"><use href="#i-ok"/></svg>Bolognaise au bœuf français</li>
+    <li><svg class="i"><use href="#i-ok"/></svg>Espèces et carte bancaire</li>
+  </ul>
+</div>
+
+<section class="band" id="tournee">
+  <div class="in">
+    <div class="head">
+      <div>
+        <h2>Où nous trouver</h2>
+        <p class="lead" id="weekLead">Les villages alternent une semaine sur deux. Nogent-le-Phaye, c'est tous les vendredis.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Choix de la semaine">
+        <button id="wkNow" aria-pressed="true">Prochains passages</button>
+        <button id="wkNext" aria-pressed="false">Semaine suivante</button>
+      </div>
+    </div>
+    <div class="days" id="days"></div>
+    <p class="note">Service de 18h à 21h30. En cas d'intempéries ou de congés, nous prévenons sur <a href="https://www.facebook.com/share/1BA8FNJGT1/">Facebook</a> et <a href="https://www.instagram.com/la_squisita28">Instagram</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="carte">
+  <div class="in">
+    <div class="head">
+      <div>
+        <h2>La carte</h2>
+        <p class="lead">Une trentaine de recettes, toutes déclinables à votre goût. Après cuisson = ajouté à la sortie du four.</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="Filtrer la carte" id="chips"></div>
+      <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Un ingrédient ? chèvre, chorizo…" aria-label="Rechercher un ingrédient"></label>
+    </div>
+    <div class="grid" id="list"></div>
+    <p class="perso">Toutes nos pizzas existent en version classique ou personnalisée : demandez au téléphone.</p>
+  </div>
+</section>
+
+<section class="band" id="commander">
+  <div class="in">
+    <h2>Commander en trois temps</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Appelez-nous</h3><p>Choisissez vos pizzas et l'heure de passage. Pour la Stromboli et la Belluno, commandez la veille.</p></div>
+      <div class="step"><div class="n">2</div><h3>On prépare</h3><p>Pâte étalée et pizza cuite à la commande, dans le camion, pour qu'elle soit chaude à votre arrivée.</p></div>
+      <div class="step"><div class="n">3</div><h3>Vous récupérez</h3><p>Au camion, à l'heure convenue. Paiement en espèces ou par carte bancaire.</p></div>
+    </div>
+    <div class="call">
+      <a class="num" href="tel:+33626145949">06 26 14 59 49</a>
+      <span class="lead" style="margin:0">Ou passez directement au camion, sans réservation.</span>
+    </div>
+  </div>
+</section>
+
+<section class="band story" id="histoire" style="background:var(--soft)">
+  <div class="in">
+    <div class="pics">
+      <img src="img/camion.jpg" alt="Le camion La Squisita, comptoir ouvert">
+      <img src="img/p-aosta.jpg" alt="Pizza Aosta au jambon cru et roquette">
+    </div>
+    <div>
+      <h2>« La délicieuse », sur les routes d'Eure-et-Loir</h2>
+      <p>La Squisita — « la délicieuse » en italien — est un camion-pizzeria artisanal qui sillonne l'Eure-et-Loir pour servir des pizzas authentiques et généreuses.</p>
+      <p>Tout est préparé maison : la pâte pétrie à la main, la sauce tomate mijotée, les garnitures travaillées avec soin. Chaque pizza est confectionnée sur place, avec des produits frais. L'Italie s'invite dans votre village.</p>
+      <div class="figs">
+        <div><b>30+</b><span>recettes à la carte</span></div>
+        <div><b>7</b><span>villages desservis</span></div>
+        <div><b>100 %</b><span>fait maison</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="galerie">
+  <div class="in">
+    <div class="head">
+      <h2>Sortie du four</h2>
+      <div class="arrows"><button id="gPrev" aria-label="Photo précédente"><svg class="i"><use href="#i-l"/></svg></button><button id="gNext" aria-label="Photo suivante"><svg class="i"><use href="#i-r"/></svg></button></div>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Galerie de photos"></div>
+  </div>
+</section>
+
+<section class="band evt" id="evenements">
+  <div class="in">
+    <div>
+      <h2>Le camion chez vous, pour vos événements</h2>
+      <p class="lead">Mariage, anniversaire, fête de village, séminaire : nous venons avec le camion et régalons vos invités sur place. Prestation adaptée à votre groupe.</p>
+      <div class="occ">
+        <div><svg class="i"><use href="#i-star"/></svg><b>Mariages et anniversaires</b><span>Une animation gourmande pour vos fêtes privées</span></div>
+        <div><svg class="i"><use href="#i-star"/></svg><b>Fêtes de village et associations</b><span>Service rapide et généreux pour les grands rassemblements</span></div>
+        <div><svg class="i"><use href="#i-star"/></svg><b>Entreprises</b><span>Séminaires, team building, pots de départ</span></div>
+      </div>
+      <img src="img/evenement.jpg" alt="Invités attablés autour du camion lors d'un événement">
+    </div>
+    <form id="devis" novalidate>
+      <h3>Demander un devis</h3>
+      <label>Type d'événement<select id="fType"><option>Mariage</option><option>Anniversaire</option><option>Fête de village / association</option><option>Entreprise</option><option>Autre</option></select></label>
+      <label>Date souhaitée<input id="fDate" type="date"></label>
+      <label>Nombre d'invités<input id="fNb" type="number" min="1" inputmode="numeric" placeholder="ex. 60"></label>
+      <label>Commune<input id="fLieu" type="text" placeholder="ex. Chartres"></label>
+      <label class="full">Votre nom<input id="fNom" type="text" autocomplete="name"></label>
+      <label class="full">Précisions<textarea id="fMsg" placeholder="Horaires, formule, contraintes…"></textarea></label>
+      <button class="btn p full" type="submit">Préparer ma demande</button>
+      <div class="out" id="out" aria-live="polite">
+        <pre id="outTxt"></pre>
+        <div class="row">
+          <a class="btn p" id="sms" href="#">Envoyer par SMS</a>
+          <button class="btn g" type="button" id="cp">Copier le texte</button>
+        </div>
+        <small style="color:var(--mut)">Envoi au 06 26 14 59 49. Si le SMS ne s'ouvre pas, copiez le texte et envoyez-le depuis votre téléphone.</small>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="in">
+    <div><h2>Bon à savoir</h2><p class="lead">Une autre question ? Appelez-nous au 06 26 14 59 49.</p></div>
+    <div>
+      <details open><summary>Quels sont vos horaires ?</summary><p>Du mardi au vendredi, de 18h à 21h30, sur la place du village indiqué dans la tournée.</p></details>
+      <details><summary>Faut-il réserver ?</summary><p>Ce n'est pas obligatoire, mais commander par téléphone évite l'attente. La Stromboli et la Belluno se commandent la veille.</p></details>
+      <details><summary>Quels moyens de paiement acceptez-vous ?</summary><p>Espèces et carte bancaire.</p></details>
+      <details><summary>Peut-on modifier une recette ?</summary><p>Oui, chaque pizza existe en version classique ou personnalisée : précisez-le lors de la commande.</p></details>
+      <details><summary>Jusqu'où vous déplacez-vous pour un événement ?</summary><p>En Eure-et-Loir et alentour : indiquez la commune dans la demande de devis et nous revenons vers vous.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <div><img src="img/logo.png" alt="La Squisita"><p style="margin-top:14px;color:#b8a9a2">Pizzas artisanales en Eure-et-Loir (28)</p></div>
+    <div><h4>Contact</h4><ul><li><a href="tel:+33626145949">06 26 14 59 49</a></li><li><a href="https://www.facebook.com/share/1BA8FNJGT1/">Facebook</a></li><li><a href="https://www.instagram.com/la_squisita28">Instagram</a></li></ul></div>
+    <div><h4>Tournée</h4><ul><li>Mardi : Boisville · Bailleau-le-Pin</li><li>Mercredi : Cernay · Denonville</li><li>Jeudi : Santeuil · Bouville</li><li>Vendredi : Nogent-le-Phaye</li></ul></div>
+    <div><h4>Le site</h4><ul><li><a href="#carte">La carte</a></li><li><a href="#evenements">Événements</a></li><li><a href="#faq">Infos pratiques</a></li></ul></div>
+  </div>
+  <div class="copy"><span>© 2026 La Squisita</span><span>Fait maison, de la pâte à la sauce.</span></div>
+</footer>
+
+<div class="mbar">
+  <a class="btn p" href="tel:+33626145949"><svg class="i"><use href="#i-tel"/></svg>Appeler</a>
+  <a class="btn g" href="#tournee"><svg class="i"><use href="#i-pin"/></svg>Où ce soir ?</a>
+</div>
+
+<script>
+{
+/* ---------- Données ---------- */
+// Semaine A = semaine ISO paire, B = impaire (même règle que le site actuel)
+const ROUTE = [
+  {day:2, A:{v:'Boisville-la-Saint-Père', a:'Au stade, 28150'}, B:{v:'Bailleau-le-Pin', a:'Place de la mairie, 28120'}},
+  {day:3, A:{v:'Cernay', a:'Au silo, 28120'}, B:{v:'Denonville', a:"Place de l'arsenal, 28700"}},
+  {day:4, A:{v:'Santeuil', a:"Place de l'église, 28700"}, B:{v:'Bouville', a:'Place de la mairie, 28800'}},
+  {day:5, A:{v:'Nogent-le-Phaye', a:'Place Armand May, 28630'}, B:{v:'Nogent-le-Phaye', a:'Place Armand May, 28630'}}
+];
+const OPEN = 18*60, CLOSE = 21*60+30;
+const DN = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+
+// c: tomate | creme | dessert ; v: végétarienne ; o: sur commande la veille ; s: coup de cœur
+const MENU = [
+  ['Margarita','tomate','Tomate · Mozzarella · Roquette','',10.5,{v:1}],
+  ['Siciliana','tomate','Tomate · Mozzarella · Jambon blanc · Olives','',11.5,{}],
+  ['Calzone','tomate','Tomate · Mozzarella · Jambon blanc · 2 œufs','',12,{}],
+  ['Calzone ouvert','tomate','Tomate · Mozzarella · Jambon blanc · 2 œufs','',12.5,{}],
+  ['Regina','tomate','Tomate · Mozzarella · Jambon blanc · Champignons · Olives','',12.5,{img:'p-regina'}],
+  ['Aosta','tomate','Tomate · Mozzarella','Jambon cru italien · Roquette',12.5,{img:'p-aosta'}],
+  ['Foggio','tomate','Tomate · Mozzarella · Emmental · Morbier · Gorgonzola','',12.5,{v:1,img:'p-fromages'}],
+  ['Napolitana','tomate','Tomate · Mozzarella · Câpres · Anchois · Olives','',12.5,{}],
+  ['Etna','tomate','Tomate · Mozzarella · Thon · Poivrons confits · Œuf · Olives','',12.5,{}],
+  ["D'Udine",'tomate','Tomate · Mozzarella · Poivrons confits · Merguez · Œuf · Olives','',13,{}],
+  ['Verona','tomate','Tomate · Mozzarella · Poivrons confits · Chorizo · Œuf · Olives','',13,{img:'p-verona'}],
+  ['Bozano','tomate','Tomate · Mozzarella · Bolognaise maison (bœuf français) · Olives','',13.5,{img:'p-bozano'}],
+  ['Asti','tomate','Tomate · Mozzarella · Oignons confits · Champignons · Poivrons confits · Brocolis · Tomates cerises · Olives','',13.5,{v:1}],
+  ['Spezia','tomate','Tomate · Mozzarella · Jambon blanc · Champignons · Crottin de Chavignol · Persillade','',13.5,{img:'p-spezia'}],
+  ['Parma','tomate','Tomate · Mozzarella · Champignons · Origan','Jambons blanc & italien · Roquette · Vinaigre balsamique',13.5,{s:'Coup de cœur'}],
+  ['Padre','tomate','Tomate · Mozzarella · Emmental · Morbier · Gorgonzola · Champignons · Chorizo','',14,{img:'p-padre'}],
+  ['Belluno','tomate','Tomate · Mozzarella · Fruits de mer (moules, crevettes, pétoncles) · Persillade','',14,{o:1}],
+  ['Stromboli','tomate','Tomate · Mozzarella · Tomates fraîches','Coppa · Burrata · Parmesan · Roquette · Vinaigre balsamique',17,{o:1,s:'Signature',img:'p-stromboli'}],
+  ['Pisa','creme','Crème fraîche · Oignons confits · Lardons fumés','',11.5,{}],
+  ['Rimini','creme','Crème fraîche · Mozzarella · Chèvre · Miel','',12,{v:1,img:'p-rimini'}],
+  ['Roma','creme','Crème fraîche · Mozzarella · Camembert · Confiture de quetsches · Roquette','',12.5,{v:1}],
+  ['Tivoli','creme','Crème fraîche · Mozzarella · Oignons confits · Lardons allumettes · Crottin de Chavignol','',13,{}],
+  ['Latina','creme','Crème fraîche · Mozzarella · Champignons · Oignons confits · Ricotta · Persillade','',13,{v:1}],
+  ['Sadali','creme','Crème fraîche · Mozzarella · Oignons confits · Jambon blanc · Crottin de Chavignol · Persillade','',13.5,{}],
+  ['Capri','creme','Crème fraîche · Mozzarella · Oignons confits · Pommes de terre · Jambon blanc · Raclette','',13.5,{}],
+  ['Vesuvio','creme','Crème fraîche · Mozzarella · Poulet curry cuisiné · Tomates cerises','',14,{}],
+  ['Bari','creme','Crème fraîche · Mozzarella · Boursin','Saumon fumé · Crème fraîche',14,{img:'p-bari'}],
+  ['Trente','creme','Crème fraîche · Mozzarella · Oignons confits · Pommes de terre · Lardons · Reblochon · Lard fumé','',14.5,{s:'Incontournable d\u2019hiver'}],
+  ['Calzone sucrée','dessert','Mars · Nutella, ou Bounty · Nutella','',6.5,{img:'p-calzone-sucree'}],
+  ['Mini tiramisu','dessert','Revisité à notre façon','',3.5,{}]
+];
+const CATS = [['all','Tout'],['tomate','Base tomate'],['creme','Base crème'],['veg','Végétariennes'],['dessert','Desserts']];
+const GAL = [['p-stromboli','Stromboli'],['p-aosta','Aosta'],['p-padre','Padre'],['p-verona','Verona'],['p-rimini','Rimini'],['p-bari','Bari'],['p-bozano','Bozano, au four'],['p-spezia','Spezia'],['p-calzone-sucree','Calzone sucrée'],['p-fromages','Foggio, au four']];
+
+/* ---------- Utilitaires ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+const wType = d => isoWeek(d)%2===0 ? 'A' : 'B';
+const stopAt = d => { const r = ROUTE.find(x => x.day===d.getDay()); return r ? r[wType(d)] : null };
+const monday = (d, add=0) => { const m=new Date(d); m.setHours(0,0,0,0); m.setDate(m.getDate()-((m.getDay()+6)%7)+add*7); return m };
+
+/* ---------- Statut en direct ---------- */
+function live(){
+  const now = new Date(), mins = now.getHours()*60+now.getMinutes(), s = stopAt(now);
+  const box = $('live');
+  if (s && mins>=OPEN && mins<CLOSE){
+    box.classList.add('on'); $('liveTop').textContent = "On est là jusqu'à 21h30";
+    $('liveWhere').textContent = s.v + ' · ' + s.a.split(',')[0]; return;
+  }
+  box.classList.remove('on');
+  for (let i=0;i<14;i++){
+    const d = new Date(now); d.setDate(now.getDate()+i); d.setHours(0,0,0,0);
+    const st = stopAt(d); if (!st) continue;
+    if (i===0 && mins>=OPEN) continue;
+    const when = i===0 ? "Ce soir dès 18h" : i===1 ? 'Demain dès 18h' : DN[d.getDay()][0].toUpperCase()+DN[d.getDay()].slice(1)+' '+d.getDate()+' dès 18h';
+    $('liveTop').textContent = when; $('liveWhere').textContent = st.v; return;
+  }
+}
+
+/* ---------- Tournée ---------- */
+let wk = 0;
+function route(){
+  const now = new Date(), today = new Date(now); today.setHours(0,0,0,0);
+  const fri = monday(now); fri.setDate(fri.getDate()+4); fri.setHours(21,30,0,0);
+  const m = monday(now, wk + (now>fri?1:0)), t = wType(m);
+  $('wkNow').setAttribute('aria-pressed', wk===0); $('wkNext').setAttribute('aria-pressed', wk===1);
+  $('days').innerHTML = ROUTE.map(r => {
+    const d = new Date(m); d.setDate(m.getDate()+r.day-1);
+    const st = r[t], isT = +d===+today, past = d<today;
+    const date = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    return `<article class="day${isT?' today':''}${past?' past':''}">
+      ${isT?'<span class="pill">Ce soir</span>':''}
+      <span class="d">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</span>
+      <h3>${esc(st.v)}</h3><span class="a">${esc(st.a)}</span>
+      <span class="h">18h – 21h30${r.day===5?' · chaque semaine':''}</span></article>`;
+  }).join('');
+}
+$('wkNow').addEventListener('click', () => { wk=0; route() });
+$('wkNext').addEventListener('click', () => { wk=1; route() });
+
+/* ---------- Carte ---------- */
+let cat = 'all';
+try { cat = localStorage.getItem('sq-cat') || 'all' } catch(e){}
+$('chips').innerHTML = CATS.map(([k,l]) => `<button class="chip" data-k="${k}">${l}</button>`).join('');
+function menu(){
+  const q = $('q').value.trim().toLowerCase();
+  document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.k===cat));
+  const rows = MENU.filter(([n,c,ing,aft,p,f]) =>
+    (cat==='all' || c===cat || (cat==='veg' && f.v)) && (!q || (n+' '+ing+' '+aft).toLowerCase().includes(q)));
+  $('list').innerHTML = rows.length ? rows.map(([n,c,ing,aft,p,f]) => `<article class="pz">
+      <div class="b"><div class="t">${f.img?`<img loading="lazy" src="img/${f.img}.jpg" alt="Pizza ${esc(n)}">`:''}<b>${esc(n)}</b><span class="pr">${eur(p)}</span></div>
+      <p>${esc(ing)}</p>${aft?`<p class="after">Après cuisson : ${esc(aft)}</p>`:''}
+      <div class="badges">${f.s?`<span class="bd c">${esc(f.s)}</span>`:''}${f.v?'<span class="bd v">Végétarienne</span>':''}${f.o?'<span class="bd o">Sur commande la veille</span>':''}</div></div></article>`).join('')
+    : '<p class="empty">Aucune pizza ne correspond. Essayez un autre ingrédient.</p>';
+}
+$('chips').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; cat=b.dataset.k; try{localStorage.setItem('sq-cat',cat)}catch(e){} menu() });
+$('q').addEventListener('input', menu);
+addEventListener('claude:export', e => e.detail.setRows('#list', MENU.map(([n,c,ing,aft,p,f]) => ({Pizza:n, Base:c, Ingrédients:ing+(aft?' — après cuisson : '+aft:''), Prix:eur(p), Mentions:[f.s,f.v&&'Végétarienne',f.o&&'Sur commande la veille'].filter(Boolean).join(', ')}))));
+
+/* ---------- Galerie ---------- */
+const gal = $('gal');
+gal.innerHTML = GAL.map(([f,c]) => `<figure><img loading="lazy" src="img/${f}.jpg" alt="Pizza ${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+const step = dir => gal.scrollBy({left: dir*(gal.firstElementChild.offsetWidth+14), behavior:'smooth'});
+$('gPrev').addEventListener('click', () => step(-1)); $('gNext').addEventListener('click', () => step(1));
+gal.addEventListener('keydown', e => { if(e.key==='ArrowLeft'){e.preventDefault();step(-1)} if(e.key==='ArrowRight'){e.preventDefault();step(1)} });
+
+/* ---------- Devis ---------- */
+$('devis').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = $('fDate').value ? new Date($('fDate').value+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : 'à définir';
+  const txt = `Bonjour La Squisita,\nJe souhaite un devis pour : ${$('fType').value}\nDate : ${d}\nInvités : ${$('fNb').value||'?'}\nCommune : ${$('fLieu').value||'?'}\n${$('fMsg').value?'Précisions : '+$('fMsg').value+'\n':''}${$('fNom').value?'— '+$('fNom').value:''}`;
+  $('outTxt').textContent = txt;
+  $('sms').href = 'sms:+33626145949?&body=' + encodeURIComponent(txt);
+  $('out').classList.add('show');
+});
+$('cp').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('outTxt').textContent); $('cp').textContent='Texte copié' }
+  catch(err){ $('cp').textContent='Copie impossible, sélectionnez le texte' }
+});
+
+live(); route(); menu(); setInterval(live, 60000);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
