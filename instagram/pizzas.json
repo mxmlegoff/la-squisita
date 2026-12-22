@@ -1,0 +1,15 @@
+{
+  "_note": "Pizzas présentées le samedi, à tour de rôle. Le nom doit être écrit comme sur la carte du site (ingrédients et prix sont repris du site). La photo est un fichier du dossier img/.",
+  "pizzas": [
+    { "nom": "Stromboli", "photo": "img/pizza8.jpg" },
+    { "nom": "Aosta", "photo": "img/pizza3.jpg" },
+    { "nom": "Padre", "photo": "img/pizza7.jpg" },
+    { "nom": "Rimini", "photo": "img/pizza9.jpg" },
+    { "nom": "Verona", "photo": "img/pizza6.jpg" },
+    { "nom": "Bari", "photo": "img/pizza8.jpeg" },
+    { "nom": "Bozano", "photo": "img/pizza4.jpg" },
+    { "nom": "Spezia", "photo": "img/pizza7.jpeg" },
+    { "nom": "Foggio", "photo": "img/pizza1.jpg" },
+    { "nom": "Calzone Sucrée", "photo": "img/pizza5.jpg" }
+  ]
+}

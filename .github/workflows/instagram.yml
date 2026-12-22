@@ -1,0 +1,96 @@
+name: Publications Instagram
+
+# Chaque matin : story du jour (mardi→vendredi), tournée de la semaine (lundi),
+# pizza de la semaine (samedi). Voir instagram/LISEZMOI.md.
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 9h17 UTC = 10h17 en hiver, 11h17 en été (GitHub peut décaler de quelques minutes)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date à traiter (AAAA-MM-JJ). Vide = aujourd'hui."
+        required: false
+      essai:
+        description: "Essai : préparer l'image sans publier sur Instagram"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      BRANCHE_MEDIAS: instagram-medias
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow==11.3.0
+
+      - name: Préparer l'image du jour
+        run: python3 instagram/publier.py preparer --sortie sortie ${{ inputs.date && format('--date {0}', inputs.date) || '' }}
+
+      - name: Aperçu téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: apercu-instagram
+          path: sortie/
+          if-no-files-found: ignore
+
+      - name: Quelque chose à publier ?
+        id: plan
+        run: |
+          n=$(python3 -c "import json;print(len(json.load(open('sortie/plan.json'))['publications']))")
+          echo "nombre=$n" >> "$GITHUB_OUTPUT"
+          [ "$n" = 0 ] && python3 -c "import json;print('Rien à publier :', json.load(open('sortie/plan.json')).get('raison',''))" || true
+
+      - name: Mettre l'image en ligne (branche instagram-medias)
+        id: medias
+        if: steps.plan.outputs.nombre != '0'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DEPOT="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$DEPOT" "$BRANCHE_MEDIAS" >/dev/null; then
+            git clone --depth 1 --branch "$BRANCHE_MEDIAS" "$DEPOT" medias
+          else
+            mkdir medias && cd medias && git init -q -b "$BRANCHE_MEDIAS"
+            git remote add origin "$DEPOT"
+            echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+            echo "Images publiées automatiquement sur Instagram (ne pas modifier à la main)." > README.md
+            touch journal.txt
+            cd ..
+          fi
+          deja=0
+          for f in $(python3 -c "import json;[print(p['fichier']) for p in json.load(open('sortie/plan.json'))['publications']]"); do
+            grep -qx "$f" medias/journal.txt 2>/dev/null && deja=1
+            cp "sortie/$f" medias/
+          done
+          echo "deja=$deja" >> "$GITHUB_OUTPUT"
+          if [ "$deja" = 1 ]; then echo "Déjà publié aujourd'hui : on ne republie pas."; exit 0; fi
+          cd medias && git add -A && (git diff --cached --quiet || git commit -qm "Images du ${{ inputs.date || 'jour' }}") && git push -q origin "$BRANCHE_MEDIAS"
+
+      - name: Publier sur Instagram
+        if: steps.plan.outputs.nombre != '0' && steps.medias.outputs.deja != '1' && !(github.event_name == 'workflow_dispatch' && inputs.essai)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+        run: |
+          URL="https://raw.githubusercontent.com/${{ github.repository }}/$BRANCHE_MEDIAS"
+          premier=$(python3 -c "import json;print(json.load(open('sortie/plan.json'))['publications'][0]['fichier'])")
+          for i in $(seq 1 20); do curl -sfI "$URL/$premier" >/dev/null && break; sleep 6; done
+          python3 instagram/publier.py publier --plan sortie/plan.json --url-images "$URL"
+          cd medias
+          python3 -c "import json;[print(p['fichier']) for p in json.load(open('../sortie/plan.json'))['publications']]" >> journal.txt
+          git add journal.txt && git commit -qm "Publié : $premier" && git push -q origin "$BRANCHE_MEDIAS"

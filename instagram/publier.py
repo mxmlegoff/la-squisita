@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Publications Instagram automatiques de La Squisita.
+
+Chaque jour, le programme regarde la date (heure de Paris) et prépare :
+  - lundi          : un post avec la tournée de la semaine ;
+  - mardi→vendredi : une story « Ce soir à … » avec l'emplacement du jour ;
+  - samedi         : un post qui présente une pizza (à tour de rôle, voir pizzas.json).
+Rien n'est publié les jours de fermeture (liste FERMETURES de index.html), ni le
+lundi si toute la semaine est fermée.
+
+Toutes les informations (villages, adresses, alternance A/B, fermetures, carte)
+sont lues dans index.html : il n'y a qu'un seul endroit à tenir à jour.
+
+Utilisation :
+  python3 instagram/publier.py preparer [--date AAAA-MM-JJ] [--sortie dossier]
+      crée l'image et le fichier plan.json (ce qui doit être publié) ;
+  python3 instagram/publier.py publier --plan dossier/plan.json --url-images URL
+      publie sur Instagram (variables IG_USER_ID et IG_ACCESS_TOKEN).
+"""
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+RACINE = Path(__file__).resolve().parent.parent
+POLICES = Path(__file__).resolve().parent / "fonts"
+PARIS = ZoneInfo("Europe/Paris")
+
+NOIR = (10, 10, 10)
+NOIR_DOUX = (26, 26, 26)
+OR = (212, 175, 55)
+OR_CLAIR = (240, 208, 128)
+ROUGE = (196, 30, 58)
+VERT = (0, 146, 70)
+BLANC = (255, 255, 255)
+GRIS = (190, 190, 190)
+
+TELEPHONE = "06 26 14 59 49"
+SITE = "lasquisita.fr"
+HORAIRES = "18h – 21h30"
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+HASHTAGS = "#lasquisita #pizza #pizzaartisanale #foodtruck #eureetloir #chartres #faitmaison"
+
+
+# ───────────────────────── Lecture du site ─────────────────────────
+
+def nettoyer(fragment):
+    t = re.sub(r"<br\s*/?>", "\n", fragment)
+    t = re.sub(r"<[^>]+>", "", t)
+    return re.sub(r"[ \t]+", " ", html.unescape(t)).strip()
+
+
+def lire_site():
+    s = (RACINE / "index.html").read_text(encoding="utf-8")
+
+    m = re.search(r"const LUNDI_REF_A = \[(\d+),\s*(\d+),\s*(\d+)\]", s)
+    if not m:
+        sys.exit("LUNDI_REF_A introuvable dans index.html")
+    ref_a = dt.date(int(m[1]), int(m[2]) + 1, int(m[3]))  # mois comptés de 0 en JavaScript
+
+    bloc = re.search(r"const FERMETURES = \[(.*?)\];", s, re.S)
+    fermetures = []
+    for ligne in (bloc[1] if bloc else "").splitlines():
+        ligne = ligne.split("//")[0]
+        du = re.search(r"du:\s*'(\d{4}-\d{2}-\d{2})'", ligne)
+        if not du:
+            continue
+        au = re.search(r"au:\s*'(\d{4}-\d{2}-\d{2})'", ligne)
+        motif = re.search(r"motif:\s*'((?:[^'\\]|\\.)*)'", ligne)
+        fermetures.append({
+            "du": dt.date.fromisoformat(du[1]),
+            "au": dt.date.fromisoformat(au[1] if au else du[1]),
+            "motif": motif[1].replace("\\'", "'") if motif else "",
+        })
+
+    tournee = {}
+    for semaine in "AB":
+        g = re.search(r'<div class="schedule-grid[^"]*" id="week-%s">(.*?)\n  </div>' % semaine, s, re.S)
+        cartes = re.findall(
+            r'<div class="schedule-day">(.*?)</div>\s*<div class="schedule-place">(.*?)</div>\s*'
+            r'<div class="schedule-info">(.*?)</div>', g[1], re.S)
+        for jour, lieu, info in cartes:
+            n = JOURS.index(nettoyer(jour).lower()) + 1  # 1 = lundi
+            adresse = nettoyer(info).split("\n")[0].strip()
+            tournee[(semaine, n)] = {"lieu": nettoyer(lieu), "adresse": adresse}
+
+    carte = {}
+    for m in re.finditer(
+            r'<div class="item-name">(.*?)</div><div class="item-ingredients">(.*?)</div>(.*?)'
+            r'<div class="item-price">(.*?)</div>', s):
+        nom = nettoyer(m[1])
+        carte.setdefault(nom, {
+            "ingredients": nettoyer(m[2]),
+            "special": nettoyer(m[3]),
+            "prix": nettoyer(m[4]),
+        })
+    for m in re.finditer(
+            r'<div class="dessert-name">(.*?)</div>\s*<div class="dessert-desc">(.*?)</div>\s*'
+            r'<div class="dessert-price">(.*?)</div>', s, re.S):
+        carte.setdefault(nettoyer(m[1]), {
+            "ingredients": nettoyer(m[2]).replace("\n", " "), "special": "", "prix": nettoyer(m[3])})
+
+    return {"ref_a": ref_a, "fermetures": fermetures, "tournee": tournee, "carte": carte}
+
+
+def type_semaine(jour, ref_a):
+    lundi = jour - dt.timedelta(days=jour.weekday())
+    n = (lundi - ref_a).days // 7
+    return "A" if n % 2 == 0 else "B"
+
+
+def fermeture(jour, site):
+    return next((f for f in site["fermetures"] if f["du"] <= jour <= f["au"]), None)
+
+
+def passage(jour, site):
+    """Emplacement du jour (mardi→vendredi), ou None si pas de service."""
+    if jour.weekday() not in (1, 2, 3, 4) or fermeture(jour, site):
+        return None
+    return site["tournee"].get((type_semaine(jour, site["ref_a"]), jour.weekday() + 1))
+
+
+def prochain_passage(apres, site):
+    for i in range(1, 70):
+        j = apres + dt.timedelta(days=i)
+        p = passage(j, site)
+        if p:
+            return j, p
+    return None
+
+
+def date_fr(j, jour_semaine=True):
+    d = f"{j.day if j.day > 1 else '1er'} {MOIS[j.month - 1]}"
+    return f"{JOURS[j.weekday()]} {d}" if jour_semaine else d
+
+
+# ───────────────────────── Dessin ─────────────────────────
+
+def police(nom, taille, graisse=None):
+    f = ImageFont.truetype(str(POLICES / nom), taille)
+    if graisse:
+        try:
+            f.set_variation_by_axes([graisse])
+        except Exception:
+            pass
+    return f
+
+
+def playfair(t, g=700): return police("PlayfairDisplay.ttf", t, g)
+def playfair_i(t, g=700): return police("PlayfairDisplay-Italic.ttf", t, g)
+def montserrat(t, g=500): return police("Montserrat.ttf", t, g)
+def cormorant_i(t, g=500): return police("CormorantGaramond-Italic.ttf", t, g)
+
+
+def espace(texte, ecart):
+    """Lettres espacées, comme les petits titres dorés du site."""
+    return ("\u200a" * ecart).join(texte) if ecart else texte
+
+
+def centrer(d, y, texte, f, couleur, largeur, ombre=False):
+    l = d.textlength(texte, font=f)
+    x = (largeur - l) / 2
+    if ombre:
+        d.text((x + 3, y + 3), texte, font=f, fill=(0, 0, 0))
+    d.text((x, y), texte, font=f, fill=couleur)
+    b = d.textbbox((x, y), texte, font=f)
+    return b[3]
+
+
+def ajuster(d, texte, nom_police, taille_max, largeur_max, graisse=700):
+    t = taille_max
+    while t > 30:
+        f = police(nom_police, t, graisse)
+        if d.textlength(texte, font=f) <= largeur_max:
+            return f
+        t -= 4
+    return police(nom_police, 30, graisse)
+
+
+def couper(d, texte, f, largeur_max):
+    mots, lignes, cur = texte.split(), [], ""
+    for m in mots:
+        essai = (cur + " " + m).strip()
+        if d.textlength(essai, font=f) <= largeur_max:
+            cur = essai
+        else:
+            lignes.append(cur)
+            cur = m
+    if cur:
+        lignes.append(cur)
+    return lignes
+
+
+def photo_recadree(chemin, w, h):
+    im = Image.open(RACINE / chemin).convert("RGB")
+    return ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, 0.5))
+
+
+def degrade(w, h, haut, bas):
+    """Voile noir vertical : opacité haut → bas (0-255)."""
+    g = Image.new("L", (1, h))
+    for y in range(h):
+        g.putpixel((0, y), int(haut + (bas - haut) * (y / (h - 1))))
+    return g.resize((w, h))
+
+
+def drapeau(d, x, y, w, h=8):
+    t = w / 3
+    d.rectangle([x, y, x + t, y + h], fill=VERT)
+    d.rectangle([x + t, y, x + 2 * t, y + h], fill=BLANC)
+    d.rectangle([x + 2 * t, y, x + w, y + h], fill=ROUGE)
+
+
+def logo(im, cx, cy, diametre):
+    lg = Image.open(RACINE / "img/logo.png").convert("RGB")
+    lg = ImageOps.fit(lg, (diametre, diametre), Image.LANCZOS)
+    masque = Image.new("L", (diametre, diametre), 0)
+    ImageDraw.Draw(masque).ellipse([0, 0, diametre - 1, diametre - 1], fill=255)
+    im.paste(lg, (cx - diametre // 2, cy - diametre // 2), masque)
+    ImageDraw.Draw(im).ellipse([cx - diametre // 2 - 3, cy - diametre // 2 - 3,
+                                cx + diametre // 2 + 3, cy + diametre // 2 + 3], outline=OR, width=3)
+
+
+def petit_titre(d, y, texte, largeur, couleur=OR, taille=30):
+    f = montserrat(taille, 600)
+    t = espace(texte.upper(), 2)
+    l = d.textlength(t, font=f)
+    x = (largeur - l) / 2
+    d.line([x - 90, y + taille * 0.6, x - 30, y + taille * 0.6], fill=couleur, width=2)
+    d.line([x + l + 30, y + taille * 0.6, x + l + 90, y + taille * 0.6], fill=couleur, width=2)
+    d.text((x, y), t, font=f, fill=couleur)
+    return y + taille * 1.3
+
+
+def story_du_jour(jour, p, photo):
+    W, H = 1080, 1920
+    im = photo_recadree(photo, W, H).filter(ImageFilter.GaussianBlur(1.2))
+    voile = Image.new("RGB", (W, H), NOIR)
+    im = Image.composite(voile, im, degrade(W, H, 120, 235))
+    d = ImageDraw.Draw(im)
+
+    logo(im, W // 2, 300, 210)
+    centrer(d, 450, "La Squisita", playfair_i(64), OR, W)
+    y = petit_titre(d, 760, "Ce soir", W, OR_CLAIR, 40)
+    f = ajuster(d, p["lieu"], "PlayfairDisplay.ttf", 128, W - 120)
+    y = centrer(d, y + 40, p["lieu"], f, BLANC, W, ombre=True)
+    y = centrer(d, y + 40, p["adresse"], montserrat(42, 500), GRIS, W)
+    y = centrer(d, y + 70, HORAIRES, playfair(96), OR, W)
+    centrer(d, y + 30, date_fr(jour).capitalize(), cormorant_i(54), BLANC, W)
+    drapeau(d, W // 2 - 180, 1500, 360, 10)
+    centrer(d, 1580, "Commandez au", montserrat(36, 400), GRIS, W)
+    centrer(d, 1630, TELEPHONE, playfair(76), BLANC, W)
+    centrer(d, 1750, SITE, montserrat(34, 600), OR, W)
+    return im
+
+
+def post_semaine(lundi, site):
+    W, H = 1080, 1350
+    im = Image.new("RGB", (W, H), NOIR)
+    d = ImageDraw.Draw(im)
+    d.rectangle([40, 40, W - 40, H - 40], outline=(90, 76, 30), width=2)
+    logo(im, W // 2, 150, 130)
+    y = petit_titre(d, 250, "Où nous trouver", W)
+    y = centrer(d, y + 10, "Cette semaine", playfair(84), BLANC, W)
+    vendredi = lundi + dt.timedelta(days=4)
+    y = centrer(d, y + 15, f"du {date_fr(lundi + dt.timedelta(days=1), False)} au {date_fr(vendredi, False)}",
+                cormorant_i(50), OR, W) + 45
+
+    for i in range(1, 5):
+        j = lundi + dt.timedelta(days=i)
+        lieu = site["tournee"][(type_semaine(j, site["ref_a"]), i + 1)]
+        f = fermeture(j, site)
+        x0, x1, h = 100, W - 100, 168
+        d.rectangle([x0, y, x1, y + h - 18], fill=(30, 30, 30))
+        d.rectangle([x0, y, x0 + 8, y + h - 18], fill=ROUGE if f else VERT)
+        d.text((x0 + 40, y + 22), JOURS[j.weekday()].upper(), font=montserrat(26, 600), fill=VERT if not f else ROUGE)
+        d.text((x0 + 40, y + 56), date_fr(j, False), font=montserrat(24, 400), fill=GRIS)
+        nom_f = ajuster(d, lieu["lieu"], "PlayfairDisplay.ttf", 46, x1 - 40 - (x0 + 250))
+        couleur = (120, 120, 120) if f else BLANC
+        d.text((x0 + 250, y + 22), lieu["lieu"], font=nom_f, fill=couleur)
+        d.text((x0 + 250, y + 86), lieu["adresse"], font=montserrat(24, 400), fill=GRIS)
+        etat = ("Fermé" + (f" · {f['motif']}" if f["motif"] else "")) if f else HORAIRES
+        d.text((x0 + 40, y + 96), etat, font=montserrat(24, 600), fill=ROUGE if f else OR)
+        y += h
+
+    drapeau(d, W // 2 - 150, H - 175, 300, 8)
+    centrer(d, H - 140, f"Commandes : {TELEPHONE}", montserrat(34, 600), BLANC, W)
+    centrer(d, H - 92, SITE, montserrat(28, 500), OR, W)
+    return im
+
+
+def post_pizza(nom, infos, photo):
+    W, H = 1080, 1350
+    im = Image.new("RGB", (W, H), NOIR)
+    hp = 760
+    im.paste(photo_recadree(photo, W, hp), (0, 0))
+    bas = Image.new("RGB", (W, 160), NOIR)
+    im.paste(bas, (0, hp - 160), degrade(W, 160, 0, 255))
+    d = ImageDraw.Draw(im)
+    drapeau(d, 0, hp, W, 8)
+    # étiquette
+    f = montserrat(26, 700)
+    t = espace("LA PIZZA DE LA SEMAINE", 2)
+    lt = d.textlength(t, font=f)
+    d.rectangle([60, 60, 60 + lt + 50, 118], fill=ROUGE)
+    d.text((85, 73), t, font=f, fill=BLANC)
+
+    y = centrer(d, hp + 50, nom, ajuster(d, nom, "PlayfairDisplay-Italic.ttf", 110, W - 140), OR, W)
+    ing = infos["ingredients"].replace("(", "").replace(")", "")
+    fi = cormorant_i(44)
+    for ligne in couper(d, ing, fi, W - 180)[:4]:
+        y = centrer(d, y + 14, ligne, fi, BLANC, W)
+    y = centrer(d, y + 34, infos["prix"], playfair(64), BLANC, W)
+    if infos.get("special"):
+        centrer(d, y + 16, infos["special"], montserrat(28, 600), OR_CLAIR, W)
+    centrer(d, H - 110, f"{TELEPHONE}  ·  {SITE}", montserrat(30, 600), GRIS, W)
+    return im
+
+
+# ───────────────────────── Plan du jour ─────────────────────────
+
+PHOTOS_STORY = ["img/pizza8.jpg", "img/pizza3.jpg", "img/pizza7.jpg", "img/pizza6.jpg", "img/pizza9.jpg",
+                "img/pizza2.jpg", "img/pizza4.jpg", "img/pizza8.jpeg", "img/pizza7.jpeg", "img/pizza1.jpg"]
+
+
+def preparer(jour, sortie):
+    site = lire_site()
+    sortie.mkdir(parents=True, exist_ok=True)
+    plan = {"date": jour.isoformat(), "publications": []}
+    wd = jour.weekday()
+
+    if wd in (1, 2, 3, 4):
+        p = passage(jour, site)
+        if p:
+            photo = PHOTOS_STORY[jour.toordinal() % len(PHOTOS_STORY)]
+            fichier = f"{jour.isoformat()}-story.jpg"
+            story_du_jour(jour, p, photo).save(sortie / fichier, quality=90)
+            plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
+        else:
+            plan["raison"] = "jour de fermeture"
+
+    elif wd == 0:
+        jours = [jour + dt.timedelta(days=i) for i in range(1, 5)]
+        ouverts = [j for j in jours if passage(j, site)]
+        if ouverts:
+            fichier = f"{jour.isoformat()}-semaine.jpg"
+            post_semaine(jour, site).save(sortie / fichier, quality=92)
+            lignes = []
+            for j in jours:
+                lieu = site["tournee"][(type_semaine(j, site["ref_a"]), j.weekday() + 1)]
+                lignes.append(f"• {JOURS[j.weekday()].capitalize()} {date_fr(j, False)} : "
+                              + (f"{lieu['lieu']} ({lieu['adresse']})" if passage(j, site) else "fermé"))
+            legende = ("🍕 Où trouver le camion cette semaine ?\n\n" + "\n".join(lignes)
+                       + f"\n\nService de {HORAIRES.replace(' – ', ' à ')}. Commandez au {TELEPHONE} pour éviter l'attente !"
+                       + f"\n\n{HASHTAGS}")
+            plan["publications"].append({"type": "IMAGE", "fichier": fichier, "legende": legende})
+        else:
+            plan["raison"] = "semaine entièrement fermée"
+
+    elif wd == 5:
+        liste = json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"]
+        n = jour.isocalendar()[0] * 53 + jour.isocalendar()[1]
+        choix = liste[n % len(liste)]
+        infos = site["carte"].get(choix["nom"])
+        if not infos:
+            sys.exit(f"« {choix['nom']} » (pizzas.json) n'est pas sur la carte du site")
+        fichier = f"{jour.isoformat()}-pizza.jpg"
+        post_pizza(choix["nom"], infos, choix["photo"]).save(sortie / fichier, quality=92)
+        suite = prochain_passage(jour, site)
+        quand = (f"Retrouvez-la dès {date_fr(suite[0])} à {suite[1]['lieu']}, de 18h à 21h30."
+                 if suite else "")
+        legende = (f"✨ La pizza de la semaine : la {choix['nom']} !\n\n"
+                   f"{infos['ingredients']}\n{infos['prix']}"
+                   + (f" · {infos['special']}" if infos.get("special") else "")
+                   + f"\n\nTout est fait maison, de la pâte à la sauce. {quand}\n"
+                   f"Commandes au {TELEPHONE}.\n\n{HASHTAGS}")
+        plan["publications"].append({"type": "IMAGE", "fichier": fichier, "legende": legende})
+    else:
+        plan["raison"] = "dimanche : rien à publier"
+
+    (sortie / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+    return plan
+
+
+# ───────────────────────── Publication ─────────────────────────
+
+def appel(methode, url, donnees=None):
+    corps = urllib.parse.urlencode(donnees).encode() if donnees else None
+    req = urllib.request.Request(url, data=corps, method=methode)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode(errors="replace")
+        sys.exit(f"Erreur Instagram {e.code} : {detail}")
+
+
+def publier(plan_chemin, url_images):
+    jeton = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    compte = os.environ.get("IG_USER_ID", "").strip()
+    if not jeton or not compte:
+        sys.exit("IG_ACCESS_TOKEN et IG_USER_ID doivent être définis (secrets GitHub).")
+    hote = os.environ.get("IG_GRAPH_HOST") or ("graph.instagram.com" if jeton.startswith("IG") else "graph.facebook.com")
+    version = os.environ.get("IG_GRAPH_VERSION", "").strip()
+    base = f"https://{hote}/" + (f"{version}/" if version else "")
+
+    plan = json.loads(Path(plan_chemin).read_text(encoding="utf-8"))
+    for pub in plan["publications"]:
+        image = url_images.rstrip("/") + "/" + pub["fichier"]
+        donnees = {"image_url": image, "access_token": jeton}
+        if pub["type"] == "STORIES":
+            donnees["media_type"] = "STORIES"
+        else:
+            donnees["caption"] = pub["legende"]
+        conteneur = appel("POST", f"{base}{compte}/media", donnees)["id"]
+        for _ in range(30):
+            etat = appel("GET", f"{base}{conteneur}?fields=status_code&access_token={urllib.parse.quote(jeton)}")
+            if etat.get("status_code") == "FINISHED":
+                break
+            if etat.get("status_code") == "ERROR":
+                sys.exit(f"Instagram a refusé l'image {image}")
+            time.sleep(5)
+        res = appel("POST", f"{base}{compte}/media_publish", {"creation_id": conteneur, "access_token": jeton})
+        print(f"Publié ({pub['type']}) : {pub['fichier']} → {res.get('id')}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    a = sp.add_parser("preparer")
+    a.add_argument("--date", help="AAAA-MM-JJ (par défaut : aujourd'hui, heure de Paris)")
+    a.add_argument("--sortie", default="instagram/sortie")
+    b = sp.add_parser("publier")
+    b.add_argument("--plan", required=True)
+    b.add_argument("--url-images", required=True)
+    args = ap.parse_args()
+
+    if args.cmd == "preparer":
+        jour = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(PARIS).date()
+        plan = preparer(jour, Path(args.sortie))
+        print(json.dumps(plan, ensure_ascii=False, indent=1))
+    else:
+        publier(args.plan, args.url_images)
+
+
+if __name__ == "__main__":
+    main()
