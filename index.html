@@ -282,7 +282,8 @@
 
   /* HERO */
   #hero {
-    height: 100vh;
+    min-height: 100vh;
+    padding-bottom: 8.5rem;
     position: relative;
     display: flex;
     align-items: center;
@@ -464,6 +465,8 @@
     z-index: 3;
     white-space: nowrap;
   }
+  .hero-scroll.gone { opacity: 0 !important; animation: none; transition: opacity 0.4s; pointer-events: none; }
+  @media (max-width: 900px) { #hero { padding-bottom: 7.5rem; } }
   @media (max-width: 900px) {
     .hero-scroll {
       bottom: 1rem;
@@ -1081,6 +1084,8 @@
 
   /* Marquee italic text */
   .marquee-wrapper {
+    position: relative;
+    z-index: 4;
     overflow: hidden;
     padding: 2.5rem 0;
     background: var(--rouge);
@@ -2062,9 +2067,13 @@
   window.addEventListener('scroll', () => {
     const hero = document.getElementById('hero');
     const scrolled = window.scrollY;
+    // On décale le contenu à l'intérieur du haut de page (rogné par overflow:hidden),
+    // et non le bloc entier, qui recouvrait sinon le bandeau rouge.
     if (scrolled < window.innerHeight) {
-      hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+      hero.querySelectorAll(':scope > :not(.hero-bg):not(.hero-grain):not(.hero-scroll)')
+        .forEach(el => { el.style.translate = `0 ${scrolled * 0.3}px`; });
     }
+    document.querySelector('.hero-scroll').classList.toggle('gone', scrolled > 40);
   });
 
   // Counter animation
