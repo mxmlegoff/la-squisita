@@ -381,6 +381,15 @@ def story_decouverte(jour, nom, infos, photo, cadrage, site):
     return im
 
 
+def story_depuis_post(post):
+    """Story 1080×1920 : le post au centre, sur un fond flou du même visuel."""
+    W, H = 1080, 1920
+    fond = ImageOps.fit(post.convert("RGB"), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40))
+    fond = Image.composite(Image.new("RGB", (W, H), NOIR), fond, Image.new("L", (W, H), 150))
+    fond.paste(post, (0, (H - post.height) // 2))
+    return fond
+
+
 def story_semaine(lundi, site):
     W, H = 1080, 1920
     im = Image.new("RGB", (W, H), NOIR)
@@ -588,6 +597,15 @@ def preparer(jour, sortie):
             sortie / fichier, quality=90)
         plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
         plan.pop("raison", None)
+
+    # chaque post est aussi publié en story (le lundi, la story du programme existe déjà)
+    for pub in list(plan["publications"]):
+        if pub["type"] != "IMAGE" or pub["fichier"].endswith("-semaine.jpg"):
+            continue
+        fichier = pub["fichier"].replace(".jpg", "-story.jpg")
+        story_depuis_post(Image.open(sortie / pub["fichier"])).save(sortie / fichier, quality=90)
+        plan["publications"].insert(plan["publications"].index(pub) + 1,
+                                    {"type": "STORIES", "fichier": fichier, "legende": ""})
 
     (sortie / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     return plan
