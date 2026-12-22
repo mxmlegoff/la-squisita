@@ -52,7 +52,7 @@ GRIS = (190, 190, 190)
 
 TELEPHONE = "06 26 14 59 49"
 SITE = "lasquisita.fr"
-HORAIRES = "18h – 21h30"
+HORAIRES = "17h30 – 20h30"
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
@@ -396,7 +396,7 @@ def story_semaine(lundi, site):
     im.paste(post_semaine(lundi, site), (0, (H - 1350) // 2))
     d = ImageDraw.Draw(im)
     centrer(d, 150, "La tournée de la semaine", cormorant_i(60), OR_CLAIR, W)
-    centrer(d, H - 200, "On vous attend de 18h à 21h30 !", montserrat(36, 600), BLANC, W)
+    centrer(d, H - 200, "On vous attend de 17h30 à 20h30 !", montserrat(36, 600), BLANC, W)
     return im
 
 
@@ -486,7 +486,7 @@ def evenement(jour, site):
             lignes += [(f"Reprise le {date_fr(rep[1][0])}", "fort"), (rep[1][1]["lieu"] + " · " + HORAIRES, "or")]
         leg = (f"🎄 La Squisita part en vacances !\n\nLe camion sera fermé du {date_fr(f['du'], False)} au "
                f"{date_fr(f['au'], False)} inclus.\n"
-               + (f"On se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, de 18h à 21h30.\n" if rep else "")
+               + (f"On se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, de 17h30 à 20h30.\n" if rep else "")
                + "\nMerci pour votre fidélité et passez de très belles fêtes ! 🍕\n\n" + HASHTAGS)
         return "vacances", post_fete(jour, site, "Fermeture", "En vacances", lignes, "img/camion.jpg"), leg
     if (jour.month, jour.day) == (12, 24):
@@ -508,7 +508,7 @@ def evenement(jour, site):
             lignes.append((reprise, "or"))
         leg = (f"🎉 Bonne année {jour.year} !\n\nToute l'équipe de La Squisita vous souhaite une très belle année, "
                "pleine de bonheur… et de bonnes pizzas."
-               + (f"\n\nOn se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, dès 18h ! 🍕" if rep else "")
+               + (f"\n\nOn se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, dès 17h30 ! 🍕" if rep else "")
                + "\n\n" + HASHTAGS)
         return "nouvel-an", post_fete(jour, site, "1er janvier", f"Bonne année {jour.year}", lignes), leg
     return None
@@ -567,7 +567,7 @@ def preparer(jour, sortie):
         fichier = f"{jour.isoformat()}-pizza.jpg"
         post_pizza(choix["nom"], infos, choix.get("photo"), choix.get("cadrage", 0.5)).save(sortie / fichier, quality=92)
         suite = prochain_passage(jour, site)
-        quand = (f"Retrouvez-la dès {date_fr(suite[0])} à {suite[1]['lieu']}, de 18h à 21h30."
+        quand = (f"Retrouvez-la dès {date_fr(suite[0])} à {suite[1]['lieu']}, de 17h30 à 20h30."
                  if suite else "")
         legende = (f"✨ La pizza de la semaine : la {choix['nom']} !\n\n"
                    f"{infos['ingredients']}\n{infos['prix']}"

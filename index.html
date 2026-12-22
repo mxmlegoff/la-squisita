@@ -87,29 +87,29 @@
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Tuesday",
-      "opens": "18:00",
-      "closes": "21:30",
+      "opens": "17:30",
+      "closes": "20:30",
       "name": "Boisville-la-Saint-Père ou Bailleau-le-Pin (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Wednesday",
-      "opens": "18:00",
-      "closes": "21:30",
+      "opens": "17:30",
+      "closes": "20:30",
       "name": "Cernay ou Denonville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Thursday",
-      "opens": "18:00",
-      "closes": "21:30",
+      "opens": "17:30",
+      "closes": "20:30",
       "name": "Santeuil ou Bouville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Friday",
-      "opens": "18:00",
-      "closes": "21:30",
+      "opens": "17:30",
+      "closes": "20:30",
       "name": "Nogent-le-Phaye"
     }
   ],
@@ -1772,28 +1772,28 @@
       <div class="schedule-day">Mardi</div>
       <div class="schedule-place">Boisville-la-Saint-Père</div>
       <div class="schedule-info">Au stade, 28150<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-1">
       <div class="schedule-day">Mercredi</div>
       <div class="schedule-place">Cernay</div>
       <div class="schedule-info">Au silo, 28120<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-2">
       <div class="schedule-day">Jeudi</div>
       <div class="schedule-place">Santeuil</div>
       <div class="schedule-info">Place de l'église, 28700<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-3">
       <div class="schedule-day">Vendredi</div>
       <div class="schedule-place">Nogent-le-Phaye</div>
       <div class="schedule-info">Place Armand May, 28630<br>Eure-et-Loir<br><strong style="color:var(--vert); font-size:0.65rem; letter-spacing:0.1em;">CHAQUE SEMAINE</strong></div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
   </div>
@@ -1803,33 +1803,33 @@
       <div class="schedule-day">Mardi</div>
       <div class="schedule-place">Bailleau-le-Pin</div>
       <div class="schedule-info">Place de la mairie, 28120<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-1">
       <div class="schedule-day">Mercredi</div>
       <div class="schedule-place">Denonville</div>
       <div class="schedule-info">Place de l'arsenal, 28700<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-2">
       <div class="schedule-day">Jeudi</div>
       <div class="schedule-place">Bouville</div>
       <div class="schedule-info">Place de la mairie, 28800<br>Eure-et-Loir</div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-3">
       <div class="schedule-day">Vendredi</div>
       <div class="schedule-place">Nogent-le-Phaye</div>
       <div class="schedule-info">Place Armand May, 28630<br>Eure-et-Loir<br><strong style="color:var(--vert); font-size:0.65rem; letter-spacing:0.1em;">CHAQUE SEMAINE</strong></div>
-      <div class="schedule-hours">18h – 21h30</div>
+      <div class="schedule-hours">17h30 – 20h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
   </div>
 
-  <p class="loc-note reveal">Service du mardi au vendredi, de 18h à 21h30 · Fermetures et actualités sur nos réseaux sociaux</p>
+  <p class="loc-note reveal">Service du mardi au vendredi, de 17h30 à 20h30 · Fermetures et actualités sur nos réseaux sociaux</p>
 </section>
 
 <!-- Galerie -->
@@ -2122,13 +2122,13 @@
   const fermeture = d => { const k = ymd(d); return FERMETURES.find(f => k >= f.du && k <= (f.au || f.du)); };
 
   const schedule = [
-    { day: 2, hour: 18, week: 'A', lieu: 'Boisville-la-Saint-Père' },
-    { day: 2, hour: 18, week: 'B', lieu: 'Bailleau-le-Pin'         },
-    { day: 3, hour: 18, week: 'A', lieu: 'Cernay'                  },
-    { day: 3, hour: 18, week: 'B', lieu: 'Denonville'              },
-    { day: 4, hour: 18, week: 'A', lieu: 'Santeuil'                },
-    { day: 4, hour: 18, week: 'B', lieu: 'Bouville'                },
-    { day: 5, hour: 18, week: '*', lieu: 'Nogent-le-Phaye'         },
+    { day: 2, hour: 17, min: 30, week: 'A', lieu: 'Boisville-la-Saint-Père' },
+    { day: 2, hour: 17, min: 30, week: 'B', lieu: 'Bailleau-le-Pin'         },
+    { day: 3, hour: 17, min: 30, week: 'A', lieu: 'Cernay'                  },
+    { day: 3, hour: 17, min: 30, week: 'B', lieu: 'Denonville'              },
+    { day: 4, hour: 17, min: 30, week: 'A', lieu: 'Santeuil'                },
+    { day: 4, hour: 17, min: 30, week: 'B', lieu: 'Bouville'                },
+    { day: 5, hour: 17, min: 30, week: '*', lieu: 'Nogent-le-Phaye'         },
   ];
 
   function getISOWeek(d) {
@@ -2166,7 +2166,7 @@
 
         // Heure de début du service
         const target = new Date(candidate);
-        target.setHours(s.hour, 0, 0, 0);
+        target.setHours(s.hour, s.min || 0, 0, 0);
         if (target > now) {
           return { target, lieu: s.lieu, candidate };
         }
@@ -2185,8 +2185,8 @@
     const h = now.getHours();
     const m = now.getMinutes();
     const currentMins = h * 60 + m;
-    const serviceStart = 18 * 60;      // 18h00
-    const serviceEnd   = 21 * 60 + 30; // 21h30
+    const serviceStart = 17 * 60 + 30; // 17h30
+    const serviceEnd   = 20 * 60 + 30; // 20h30
 
     if (currentMins < serviceStart || currentMins >= serviceEnd) return null;
     if (fermeture(now)) return null;
@@ -2200,7 +2200,7 @@
   }
 
   function updateCountdown() {
-    // ── Mode service en cours (18h–21h30) ──────────────────────────
+    // ── Mode service en cours (17h30–20h30) ──────────────────────────
     const lieuActuel = isServiceNow();
     if (lieuActuel) {
       document.getElementById('countdown-location').textContent = lieuActuel;
@@ -2208,7 +2208,7 @@
         `<span style="font-size:1.2rem">🔥</span> On est là ! Retrouvez-nous à <span class="countdown-location" id="countdown-location" style="color:var(--or);font-weight:700;">${lieuActuel}</span>`;
       document.querySelector('.countdown-timer').style.display = 'none';
       document.getElementById('countdown-day-label').innerHTML =
-        `<span style="color:var(--vert);font-weight:600;">● Service en cours</span> — jusqu'à 21h30`;
+        `<span style="color:var(--vert);font-weight:600;">● Service en cours</span> — jusqu'à 20h30`;
       return;
     }
 
@@ -2247,9 +2247,12 @@
 
     const dow = candidate.getDay() === 0 ? 7 : candidate.getDay();
     const dateStr = candidate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    const ecart = Math.round((candidate - auj) / 86400000); // jours calendaires, pas heures
     document.getElementById('countdown-day-label').textContent =
-      days === 0 ? `C'est aujourd'hui — ${dateStr} !`
-                 : `${dayNames[dow]} ${dateStr}`;
+      ecart === 0 ? `C'est aujourd'hui — ${dateStr} !`
+      : ecart === 1 ? `Demain, ${dayNames[dow]} ${dateStr}`
+                    : `${dayNames[dow]} ${dateStr}`;
   }
 
   updateCountdown();
@@ -2259,7 +2262,7 @@
   {
     const now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
     const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-    const finVendredi = new Date(monday); finVendredi.setDate(monday.getDate() + 4); finVendredi.setHours(21, 30, 0, 0);
+    const finVendredi = new Date(monday); finVendredi.setDate(monday.getDate() + 4); finVendredi.setHours(20, 30, 0, 0);
     if (now > finVendredi) monday.setDate(monday.getDate() + 7);        // week-end : on montre la semaine suivante
     const next = new Date(monday); next.setDate(monday.getDate() + 7);
     const weeks = { [getWeekType(monday)]: monday, [getWeekType(next)]: next };
@@ -2275,7 +2278,7 @@
         const f = fermeture(d);
         const badge = t => { const b = document.createElement('span'); b.className = 'schedule-badge'; b.textContent = t; card.appendChild(b); };
         if (f) { card.classList.add('closed'); badge('Fermé'); card.querySelector('.schedule-hours').textContent = 'Fermé' + (f.motif ? ' · ' + f.motif : ''); }
-        else if (+d === +today) { card.classList.add('today'); badge(now.getHours() * 60 + now.getMinutes() >= 21 * 60 + 30 ? 'Terminé' : 'Ce soir'); }
+        else if (+d === +today) { card.classList.add('today'); badge(now.getHours() * 60 + now.getMinutes() >= 20 * 60 + 30 ? 'Terminé' : 'Ce soir'); }
         else if (d < today) card.classList.add('past');
       });
     });
