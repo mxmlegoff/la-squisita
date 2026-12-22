@@ -4,7 +4,10 @@
 Chaque jour, le programme regarde la date (heure de Paris) et prépare :
   - lundi          : un post avec la tournée de la semaine ;
   - mardi→vendredi : une story « Ce soir à … » avec l'emplacement du jour ;
-  - samedi         : un post qui présente une pizza (à tour de rôle, voir pizzas.json).
+  - samedi         : un post qui présente une pizza (à tour de rôle, voir pizzas.json) ;
+  - vacances       : chaque jour une story « Découverte du jour » (une pizza), sauf
+                     le lundi où le programme de la semaine est publié.
+Le lundi, le programme est publié en post et en story.
 Rien n'est publié les jours de fermeture (liste FERMETURES de index.html), ni le
 lundi si toute la semaine est fermée.
 
@@ -346,6 +349,67 @@ def post_pizza(nom, infos, photo, cadrage=0.5):
     return im
 
 
+def story_decouverte(jour, nom, infos, photo, cadrage, site):
+    W, H = 1080, 1920
+    im = Image.new("RGB", (W, H), NOIR)
+    d = ImageDraw.Draw(im)
+    ing = infos["ingredients"].replace("(", "").replace(")", "")
+    fi = cormorant_i(50)
+    lignes = couper(d, ing, fi, W - 160)[:5]
+    hp = 1060 - max(0, len(lignes) - 2) * 66
+    im.paste(photo_recadree(photo, W, hp, cadrage) if photo else visuel_italie(W, hp), (0, 0))
+    im.paste(Image.new("RGB", (W, 200), NOIR), (0, hp - 200), degrade(W, 200, 0, 255))
+    d = ImageDraw.Draw(im)
+    drapeau(d, 0, hp, W, 10)
+    f = montserrat(34, 700)
+    t = espace("DÉCOUVERTE DU JOUR", 2)
+    lt = d.textlength(t, font=f)
+    d.rectangle([(W - lt) / 2 - 34, 150, (W + lt) / 2 + 34, 226], fill=ROUGE)
+    d.text(((W - lt) / 2, 167), t, font=f, fill=BLANC)
+
+    y = centrer(d, hp + 50, nom, ajuster(d, nom, "PlayfairDisplay-Italic.ttf", 130, W - 120), OR, W)
+    for ligne in lignes:
+        y = centrer(d, y + 16, ligne, fi, BLANC, W)
+    y = centrer(d, y + 36, infos["prix"], playfair(76), BLANC, W)
+    if infos.get("special"):
+        y = centrer(d, y + 16, infos["special"], montserrat(32, 600), OR_CLAIR, W)
+    suite = prochain_passage(jour, site)
+    if suite and fermeture(jour, site):
+        centrer(d, H - 230, "Le camion est en vacances", montserrat(34, 500), GRIS, W)
+        centrer(d, H - 180, f"Retour {date_fr(suite[0])} à {suite[1]['lieu']}", montserrat(34, 600), OR, W)
+    centrer(d, H - 110, f"{TELEPHONE}  ·  {SITE}", montserrat(32, 600), GRIS, W)
+    return im
+
+
+def story_semaine(lundi, site):
+    W, H = 1080, 1920
+    im = Image.new("RGB", (W, H), NOIR)
+    im.paste(post_semaine(lundi, site), (0, (H - 1350) // 2))
+    d = ImageDraw.Draw(im)
+    centrer(d, 150, "La tournée de la semaine", cormorant_i(60), OR_CLAIR, W)
+    centrer(d, H - 200, "On vous attend de 18h à 21h30 !", montserrat(36, 600), BLANC, W)
+    return im
+
+
+def decouverte(jour, site, eviter=None):
+    """Pizza « découverte du jour » : une par jour, celles avec photo d'abord."""
+    liste = json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"]
+    liste = [e for e in liste if e.get("photo")] + [e for e in liste if not e.get("photo")]
+    deja = {e["nom"] for e in json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"][:2]}
+    liste = [e for e in liste if e["nom"] not in deja] + [e for e in liste if e["nom"] in deja]  # posts des 26/12 et 2/1
+    n = (jour - dt.date(2026, 12, 22)).days
+    choix = liste[n % len(liste)]
+    if eviter and choix["nom"] == eviter and jour.weekday() == 5:  # pas la même que le post du samedi
+        choix = liste[(n + len(liste) // 2) % len(liste)]
+    return choix
+
+
+def pizza_du_samedi(jour):
+    liste = json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"]
+    samedi = jour + dt.timedelta(days=(5 - jour.weekday()) % 7)
+    return liste[((samedi - dt.date(2026, 12, 26)).days // 7) % len(liste)]
+
+
 # ───────────────────────── Plan du jour ─────────────────────────
 
 PHOTOS_STORY = ["img/pizza8.jpg", "img/pizza3.jpg", "img/pizza7.jpg", "img/pizza6.jpg", "img/pizza9.jpg",
@@ -384,13 +448,15 @@ def preparer(jour, sortie):
                        + f"\n\nService de {HORAIRES.replace(' – ', ' à ')}. Commandez au {TELEPHONE} pour éviter l'attente !"
                        + f"\n\n{HASHTAGS}")
             plan["publications"].append({"type": "IMAGE", "fichier": fichier, "legende": legende})
+            fichier = f"{jour.isoformat()}-semaine-story.jpg"
+            story_semaine(jour, site).save(sortie / fichier, quality=90)
+            plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
         else:
             plan["raison"] = "semaine entièrement fermée"
 
     elif wd == 5:
         liste = json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"]
-        n = (jour - dt.date(2026, 12, 26)).days // 7  # une pizza par semaine, dans l'ordre de la liste
-        choix = liste[n % len(liste)]
+        choix = pizza_du_samedi(jour)  # une pizza par semaine, dans l'ordre de la liste
         infos = site["carte"].get(choix["nom"])
         if not infos:
             sys.exit(f"« {choix['nom']} » (pizzas.json) n'est pas sur la carte du site")
@@ -407,6 +473,19 @@ def preparer(jour, sortie):
         plan["publications"].append({"type": "IMAGE", "fichier": fichier, "legende": legende})
     else:
         plan["raison"] = "dimanche : rien à publier"
+
+    f = fermeture(jour, site)
+    programme = any(p["fichier"].endswith("semaine.jpg") for p in plan["publications"])
+    if f and "vacances" in f["motif"].lower() and not programme:
+        choix = decouverte(jour, site, eviter=pizza_du_samedi(jour)["nom"])
+        infos = site["carte"].get(choix["nom"])
+        if not infos:
+            sys.exit(f"« {choix['nom']} » (pizzas.json) n'est pas sur la carte du site")
+        fichier = f"{jour.isoformat()}-decouverte.jpg"
+        story_decouverte(jour, choix["nom"], infos, choix.get("photo"), choix.get("cadrage", 0.5), site).save(
+            sortie / fichier, quality=90)
+        plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
+        plan.pop("raison", None)
 
     (sortie / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     return plan
