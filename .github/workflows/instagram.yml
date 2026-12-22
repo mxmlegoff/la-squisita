@@ -113,5 +113,6 @@ jobs:
           for i in $(seq 1 20); do curl -sfI "$URL/$premier" >/dev/null && break; sleep 6; done
           JOURNAL=medias/journal.txt python3 instagram/publier.py publier --plan sortie/plan.json --url-images "$URL" || echec=1
           cd medias
+          git add journal.txt
           (git diff --cached --quiet || git commit -qm "Publié : $premier") && git push -q origin "$BRANCHE_MEDIAS"
           [ -z "$echec" ]
