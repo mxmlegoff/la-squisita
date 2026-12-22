@@ -87,6 +87,10 @@ jobs:
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
         run: |
+          if [ -z "$IG_ACCESS_TOKEN" ] || [ -z "$IG_USER_ID" ]; then
+            echo "::warning::Instagram pas encore configuré (secrets IG_ACCESS_TOKEN et IG_USER_ID) : rien n'est publié."
+            exit 0
+          fi
           URL="https://raw.githubusercontent.com/${{ github.repository }}/$BRANCHE_MEDIAS"
           premier=$(python3 -c "import json;print(json.load(open('sortie/plan.json'))['publications'][0]['fichier'])")
           for i in $(seq 1 20); do curl -sfI "$URL/$premier" >/dev/null && break; sleep 6; done
