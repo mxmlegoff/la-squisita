@@ -461,7 +461,24 @@ def connexion():
             except ErreurAPI as e:
                 erreurs.append(f"{hote}, me : {e}")
             continue
-        trouves = []  # 3. les pages Facebook (et entreprises) accessibles par le jeton
+        trouves = []  # 3. les comptes autorisés dans la clé, puis les pages Facebook accessibles
+        try:
+            dbg = appel("GET", f"{base}debug_token?input_token={urllib.parse.quote(jeton)}&{q}", souple=True).get("data", {})
+            moi = appel("GET", f"{base}me?fields=id,name&{q}", souple=True)
+            print(f"Clé : {dbg.get('type', '?')} de « {moi.get('name', '?')} », valide={dbg.get('is_valid')}, "
+                  f"expire={'jamais' if not dbg.get('expires_at') else dt.datetime.fromtimestamp(dbg['expires_at']).date()}")
+            print("Autorisations :", ", ".join(dbg.get("scopes", [])) or "aucune")
+            for g in dbg.get("granular_scopes", []):
+                print(f"  {g.get('scope')} → {g.get('target_ids', 'tous')}")
+                if g.get("scope") in ("instagram_content_publish", "instagram_basic"):
+                    for ident in g.get("target_ids", []):
+                        try:
+                            nom = appel("GET", f"{base}{ident}?fields=username&{q}", souple=True).get("username", "?")
+                            trouves.append((ident, nom))
+                        except ErreurAPI:
+                            pass
+        except ErreurAPI as e:
+            erreurs.append(f"{hote}, debug_token : {e}")
         for chemin in ("me/accounts", "me/businesses"):
             try:
                 if chemin == "me/accounts":
