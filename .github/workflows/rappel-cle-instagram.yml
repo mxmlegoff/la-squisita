@@ -1,0 +1,32 @@
+name: Rappel clé Instagram
+
+# Le 15 février 2027, ouvre un ticket « renouveler la clé Instagram » :
+# GitHub l'envoie par e-mail au propriétaire du dépôt.
+on:
+  schedule:
+    - cron: "12 8 15 2 *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ouvrir le ticket de rappel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(date +%Y)" = "2027" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || { echo "Pas cette année."; exit 0; }
+          gh issue create --repo "${{ github.repository }}" --assignee mxmlegoff \
+            --title "Renouveler la clé Instagram avant le 20 février" \
+            --body "La clé Instagram (secret IG_ACCESS_TOKEN), créée le 22 décembre 2026, expire vers le 20 février 2027.
+
+          1. developers.facebook.com → Mes applications → La Squisita publications
+          2. Cas d'utilisation → Personnaliser → API setup with Unified login
+          3. « 2. Générez des tokens d'accès » → la_squisita28 → Générer un token (connexion Instagram), copier la clé
+          4. Settings → Secrets and variables → Actions → IG_ACCESS_TOKEN → coller la nouvelle clé
+          5. Actions → Publications Instagram → Run workflow (Essai coché) : « Connexion Instagram OK »
+
+          Fermer ce ticket une fois fait. Ne jamais coller la clé ici."
