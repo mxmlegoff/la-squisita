@@ -2096,6 +2096,7 @@
   // Ajouter une ligne par période fermée (dates au format AAAA-MM-JJ, bornes incluses).
   // Exemple : { du: '2026-12-24', au: '2027-01-04', motif: 'congés de fin d\'année' },
   const FERMETURES = [
+    { du: '2026-12-22', au: '2027-01-04', motif: 'vacances' },
   ];
   // Message libre affiché en bandeau en haut du site (laisser '' pour aucun).
   const ANNONCE = '';
@@ -2132,8 +2133,8 @@
 
   function findNextPassage() {
     const now = new Date();
-    // Cherche dans les 14 prochains jours
-    for (let offset = 0; offset < 14; offset++) {
+    // Cherche dans les 60 prochains jours (pour passer les périodes de fermeture)
+    for (let offset = 0; offset < 60; offset++) {
       const candidate = new Date(now);
       candidate.setDate(now.getDate() + offset);
       candidate.setHours(0, 0, 0, 0);
@@ -2273,6 +2274,14 @@
     const txt = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const ann = document.getElementById('annonce');
     if (ANNONCE) ann.textContent = ANNONCE;
+    else if (proche && proche.du <= ymd(today)) {
+      const rep = findNextPassage();
+      ann.append(`Le camion est en ${proche.motif || 'congés'} jusqu'au `);
+      const st = document.createElement('strong'); st.textContent = txt(proche.au || proche.du);
+      ann.append(st);
+      if (rep) { const r2 = document.createElement('strong'); r2.textContent = `${rep.candidate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${rep.lieu}`; ann.append('. Reprise le ', r2, [11, 0].includes(today.getMonth()) ? '. Joyeuses fêtes !' : '.'); }
+      else ann.append('.');
+    }
     else if (proche) {
       ann.append('Fermeture exceptionnelle ');
       const st = document.createElement('strong');
