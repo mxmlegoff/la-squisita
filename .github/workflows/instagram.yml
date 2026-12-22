@@ -36,6 +36,16 @@ jobs:
 
       - run: pip install pillow==11.3.0
 
+      - name: Vérifier la connexion Instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then echo "::warning::Secret IG_ACCESS_TOKEN absent."; exit 0; fi
+          python3 instagram/publier.py verifier
+
       - name: Préparer l'image du jour
         run: python3 instagram/publier.py preparer --sortie sortie ${{ inputs.date && format('--date {0}', inputs.date) || '' }}
 
@@ -87,8 +97,8 @@ jobs:
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
         run: |
-          if [ -z "$IG_ACCESS_TOKEN" ] || [ -z "$IG_USER_ID" ]; then
-            echo "::warning::Instagram pas encore configuré (secrets IG_ACCESS_TOKEN et IG_USER_ID) : rien n'est publié."
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "::warning::Instagram pas encore configuré (secret IG_ACCESS_TOKEN) : rien n'est publié."
             exit 0
           fi
           URL="https://raw.githubusercontent.com/${{ github.repository }}/$BRANCHE_MEDIAS"

@@ -425,14 +425,48 @@ def appel(methode, url, donnees=None):
         sys.exit(f"Erreur Instagram {e.code} : {detail}")
 
 
-def publier(plan_chemin, url_images):
+def connexion():
+    """Renvoie (adresse de l'API, jeton, identifiant du compte, nom du compte).
+    Si IG_USER_ID n'est pas fourni, le compte est retrouvé à partir du jeton."""
     jeton = os.environ.get("IG_ACCESS_TOKEN", "").strip()
-    compte = os.environ.get("IG_USER_ID", "").strip()
-    if not jeton or not compte:
-        sys.exit("IG_ACCESS_TOKEN et IG_USER_ID doivent être définis (secrets GitHub).")
+    if not jeton:
+        sys.exit("IG_ACCESS_TOKEN doit être défini (secret GitHub).")
     hote = os.environ.get("IG_GRAPH_HOST") or ("graph.instagram.com" if jeton.startswith("IG") else "graph.facebook.com")
-    version = os.environ.get("IG_GRAPH_VERSION", "").strip()
+    version = os.environ.get("IG_GRAPH_VERSION", "").strip() or ("" if hote == "graph.instagram.com" else "v21.0")
     base = f"https://{hote}/" + (f"{version}/" if version else "")
+    q = "access_token=" + urllib.parse.quote(jeton)
+    compte = os.environ.get("IG_USER_ID", "").strip()
+    voulu = os.environ.get("IG_USERNAME", "la_squisita28").strip().lstrip("@").lower()
+
+    if hote == "graph.instagram.com":
+        moi = appel("GET", f"{base}me?fields=user_id,username&{q}")
+        return base, jeton, compte or str(moi.get("user_id") or moi["id"]), moi.get("username", "?")
+
+    if compte:
+        info = appel("GET", f"{base}{compte}?fields=username&{q}")
+        return base, jeton, compte, info.get("username", "?")
+    trouves = []
+    pages = appel("GET", f"{base}me/accounts?fields=name,instagram_business_account{{id,username}}&limit=100&{q}")
+    for page in pages.get("data", []):
+        ig = page.get("instagram_business_account")
+        if ig:
+            trouves.append((ig["id"], ig.get("username", "?")))
+    if not trouves:
+        sys.exit("Aucun compte Instagram professionnel relié à ce jeton (vérifier la page Facebook liée au compte).")
+    for ident, nom in trouves:
+        if nom.lower() == voulu:
+            return base, jeton, ident, nom
+    return base, jeton, trouves[0][0], trouves[0][1]
+
+
+def verifier():
+    _, _, compte, nom = connexion()
+    print(f"Connexion Instagram OK : compte @{nom} (identifiant {compte}).")
+
+
+def publier(plan_chemin, url_images):
+    base, jeton, compte, nom = connexion()
+    print(f"Compte : @{nom}")
 
     plan = json.loads(Path(plan_chemin).read_text(encoding="utf-8"))
     for pub in plan["publications"]:
@@ -463,9 +497,12 @@ def main():
     b = sp.add_parser("publier")
     b.add_argument("--plan", required=True)
     b.add_argument("--url-images", required=True)
+    sp.add_parser("verifier", help="teste la clé Instagram sans rien publier")
     args = ap.parse_args()
 
-    if args.cmd == "preparer":
+    if args.cmd == "verifier":
+        verifier()
+    elif args.cmd == "preparer":
         jour = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(PARIS).date()
         plan = preparer(jour, Path(args.sortie))
         print(json.dumps(plan, ensure_ascii=False, indent=1))

@@ -25,13 +25,16 @@ story ; une semaine entièrement fermée ne donne pas de post du lundi.
 3. **Secrets GitHub** : dans le dépôt, Settings → Secrets and variables → Actions →
    New repository secret :
    - `IG_ACCESS_TOKEN` : le jeton d'accès ;
-   - `IG_USER_ID` : l'identifiant du compte Instagram.
+   - `IG_USER_ID` (facultatif) : l'identifiant du compte Instagram. Sans lui, le
+     programme le retrouve à partir du jeton (compte @la_squisita28).
 4. **Essai** : onglet Actions → « Publications Instagram » → Run workflow.
    La case « Essai » est cochée par défaut : l'image est préparée (téléchargeable
    dans « apercu-instagram ») sans être publiée. Décocher pour publier vraiment.
 
-Le jeton d'un compte Instagram dure 60 jours : il faut le renouveler (ou utiliser
-un jeton d'utilisateur système Meta Business, qui n'expire pas).
+Avec la « connexion unifiée » de Meta (jeton d'utilisateur système), le jeton
+n'expire pas. Un jeton « connexion Instagram » (commençant par IG) dure 60 jours.
+Chaque lancement commence par vérifier la connexion (étape « Vérifier la
+connexion Instagram ») : en mode essai, cela permet de tester la clé sans publier.
 
 ## Modifier
 
