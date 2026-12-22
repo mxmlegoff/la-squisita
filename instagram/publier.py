@@ -205,9 +205,9 @@ def couper(d, texte, f, largeur_max):
     return lignes
 
 
-def photo_recadree(chemin, w, h):
-    im = Image.open(RACINE / chemin).convert("RGB")
-    return ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, 0.5))
+def photo_recadree(chemin, w, h, cadrage=0.5):
+    im = ImageOps.exif_transpose(Image.open(RACINE / chemin)).convert("RGB")
+    return ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, cadrage))
 
 
 def degrade(w, h, haut, bas):
@@ -303,11 +303,28 @@ def post_semaine(lundi, site):
     return im
 
 
-def post_pizza(nom, infos, photo):
+def visuel_italie(w, h):
+    """Visuel sans photo : bandes vert-blanc-rouge assombries, logo au centre."""
+    im = Image.new("RGB", (w, h), NOIR)
+    d = ImageDraw.Draw(im)
+    for i, c in enumerate((VERT, (235, 230, 220), ROUGE)):
+        d.rectangle([i * w // 3, 0, (i + 1) * w // 3, h], fill=c)
+    im = Image.composite(Image.new("RGB", (w, h), NOIR), im, degrade(w, h, 150, 205))
+    d = ImageDraw.Draw(im)
+    d.ellipse([w // 2 - 230, h // 2 - 250, w // 2 + 230, h // 2 + 210], fill=NOIR)
+    logo(im, w // 2, h // 2 - 20, 380)
+    return im
+
+
+def post_pizza(nom, infos, photo, cadrage=0.5):
     W, H = 1080, 1350
     im = Image.new("RGB", (W, H), NOIR)
-    hp = 760
-    im.paste(photo_recadree(photo, W, hp), (0, 0))
+    ing = infos["ingredients"].replace("(", "").replace(")", "")
+    fi = cormorant_i(44)
+    lignes = couper(ImageDraw.Draw(im), ing, fi, W - 180)[:5]
+    # la photo raccourcit quand la liste d'ingrédients est longue
+    hp = 760 - max(0, len(lignes) - 2) * 62 - (40 if infos.get("special") else 0)
+    im.paste(photo_recadree(photo, W, hp, cadrage) if photo else visuel_italie(W, hp), (0, 0))
     bas = Image.new("RGB", (W, 160), NOIR)
     im.paste(bas, (0, hp - 160), degrade(W, 160, 0, 255))
     d = ImageDraw.Draw(im)
@@ -320,9 +337,7 @@ def post_pizza(nom, infos, photo):
     d.text((85, 73), t, font=f, fill=BLANC)
 
     y = centrer(d, hp + 50, nom, ajuster(d, nom, "PlayfairDisplay-Italic.ttf", 110, W - 140), OR, W)
-    ing = infos["ingredients"].replace("(", "").replace(")", "")
-    fi = cormorant_i(44)
-    for ligne in couper(d, ing, fi, W - 180)[:4]:
+    for ligne in lignes:
         y = centrer(d, y + 14, ligne, fi, BLANC, W)
     y = centrer(d, y + 34, infos["prix"], playfair(64), BLANC, W)
     if infos.get("special"):
@@ -334,7 +349,8 @@ def post_pizza(nom, infos, photo):
 # ───────────────────────── Plan du jour ─────────────────────────
 
 PHOTOS_STORY = ["img/pizza8.jpg", "img/pizza3.jpg", "img/pizza7.jpg", "img/pizza6.jpg", "img/pizza9.jpg",
-                "img/pizza2.jpg", "img/pizza4.jpg", "img/pizza8.jpeg", "img/pizza7.jpeg", "img/pizza1.jpg"]
+                "img/pizza2.jpg", "img/pizza4.jpg", "img/pizza8.jpeg", "img/pizza7.jpeg", "img/pizza1.jpg",
+                "img/burger.jpg", "img/sadali.jpg"]
 
 
 def preparer(jour, sortie):
@@ -373,13 +389,13 @@ def preparer(jour, sortie):
 
     elif wd == 5:
         liste = json.loads((Path(__file__).parent / "pizzas.json").read_text(encoding="utf-8"))["pizzas"]
-        n = jour.isocalendar()[0] * 53 + jour.isocalendar()[1]
+        n = (jour - dt.date(2026, 12, 26)).days // 7  # une pizza par semaine, dans l'ordre de la liste
         choix = liste[n % len(liste)]
         infos = site["carte"].get(choix["nom"])
         if not infos:
             sys.exit(f"« {choix['nom']} » (pizzas.json) n'est pas sur la carte du site")
         fichier = f"{jour.isoformat()}-pizza.jpg"
-        post_pizza(choix["nom"], infos, choix["photo"]).save(sortie / fichier, quality=92)
+        post_pizza(choix["nom"], infos, choix.get("photo"), choix.get("cadrage", 0.5)).save(sortie / fichier, quality=92)
         suite = prochain_passage(jour, site)
         quand = (f"Retrouvez-la dès {date_fr(suite[0])} à {suite[1]['lieu']}, de 18h à 21h30."
                  if suite else "")
