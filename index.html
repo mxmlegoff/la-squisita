@@ -16,7 +16,7 @@
 <meta name="geo.placename" content="Eure-et-Loir, France">
 <link rel="icon" type="image/png" href="img/logo.png">
 <link rel="apple-touch-icon" href="img/logo.png">
-<link rel="canonical" href="https://www.lasquisita28.fr/">
+<link rel="canonical" href="https://www.lasquisita.fr/">
 
 <!-- ═══════════════════════════════════════════════
      Open Graph — Partage Facebook / Instagram
@@ -25,11 +25,11 @@
 <meta property="og:site_name" content="La Squisita">
 <meta property="og:title" content="La Squisita — Pizza Artisanale en Eure-et-Loir">
 <meta property="og:description" content="Camion-pizzeria artisanal en Eure-et-Loir. Tout est cuisiné et préparé maison : pâte, sauce, garnitures. Passage régulier dans vos villages. Disponible pour vos événements.">
-<meta property="og:image" content="https://www.lasquisita28.fr/img/camion.jpg">
+<meta property="og:image" content="https://www.lasquisita.fr/img/camion.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Le camion La Squisita, pizza artisanale en Eure-et-Loir">
-<meta property="og:url" content="https://www.lasquisita28.fr/">
+<meta property="og:url" content="https://www.lasquisita.fr/">
 <meta property="og:locale" content="fr_FR">
 <meta property="business:contact_data:phone_number" content="+33626145949">
 <meta property="business:contact_data:country_name" content="France">
@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="La Squisita — Pizza Artisanale en Eure-et-Loir">
 <meta name="twitter:description" content="Camion-pizzeria artisanal. Tout fait maison. Passage dans vos villages en Eure-et-Loir.">
-<meta name="twitter:image" content="https://www.lasquisita28.fr/img/camion.jpg">
+<meta name="twitter:image" content="https://www.lasquisita.fr/img/camion.jpg">
 
 <!-- ═══════════════════════════════════════════════
      Données structurées JSON-LD (Google)
@@ -52,14 +52,14 @@
   "@type": "FoodEstablishment",
   "name": "La Squisita",
   "description": "Camion-pizzeria artisanal en Eure-et-Loir proposant des pizzas faites maison avec des produits frais et de qualité. Disponible pour événements privés, mariages, fêtes de village et entreprises.",
-  "url": "https://www.lasquisita28.fr",
+  "url": "https://www.lasquisita.fr",
   "telephone": "+33626145949",
   "image": [
-    "https://www.lasquisita28.fr/img/camion.jpg",
-    "https://www.lasquisita28.fr/img/pizza7.jpg",
-    "https://www.lasquisita28.fr/img/pizza8.jpg"
+    "https://www.lasquisita.fr/img/camion.jpg",
+    "https://www.lasquisita.fr/img/pizza7.jpg",
+    "https://www.lasquisita.fr/img/pizza8.jpg"
   ],
-  "logo": "https://www.lasquisita28.fr/img/camion.jpg",
+  "logo": "https://www.lasquisita.fr/img/logo.png",
   "servesCuisine": ["Italienne", "Pizza"],
   "priceRange": "€€",
   "currenciesAccepted": "EUR",
@@ -87,26 +87,34 @@
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Tuesday",
+      "opens": "18:00",
+      "closes": "21:30",
       "name": "Boisville-la-Saint-Père ou Bailleau-le-Pin (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Wednesday",
+      "opens": "18:00",
+      "closes": "21:30",
       "name": "Cernay ou Denonville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Thursday",
+      "opens": "18:00",
+      "closes": "21:30",
       "name": "Santeuil ou Bouville (semaines alternées)"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Friday",
+      "opens": "18:00",
+      "closes": "21:30",
       "name": "Nogent-le-Phaye"
     }
   ],
-  "menu": "https://www.lasquisita28.fr/#menu",
-  "hasMap": "https://www.lasquisita28.fr/#localisation",
+  "menu": "https://www.lasquisita.fr/#menu",
+  "hasMap": "https://www.lasquisita.fr/#localisation",
   "potentialAction": {
     "@type": "ReserveAction",
     "target": "tel:+33626145949",
@@ -122,8 +130,8 @@
   "name": "La Squisita",
   "description": "Camion pizza artisanal en Eure-et-Loir. Pizzas faites maison, pâte artisanale, produits frais.",
   "telephone": "+33626145949",
-  "url": "https://www.lasquisita28.fr",
-  "image": "https://www.lasquisita28.fr/img/camion.jpg",
+  "url": "https://www.lasquisita.fr",
+  "image": "https://www.lasquisita.fr/img/camion.jpg",
   "address": {
     "@type": "PostalAddress",
     "addressRegion": "Eure-et-Loir",
@@ -1106,6 +1114,21 @@
   .marquee-item .dot { color: var(--or-clair); }
 
 
+
+  .schedule-hours { margin-top: 0.9rem; font-size: 0.8rem; font-weight: 600; color: var(--or-clair); letter-spacing: 0.05em; }
+  .schedule-date { display:block; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: none; color: var(--texte-clair); margin-top: 0.3rem; }
+  .schedule-card.today { border-color: var(--or); background: linear-gradient(180deg, rgba(212,175,55,0.12), var(--gris-fonce)); }
+  .schedule-card.today::before { background: var(--or); }
+  .schedule-card.closed { opacity: 0.55; }
+  .schedule-card.closed::before { background: var(--rouge); }
+  .schedule-badge { position:absolute; top: 1rem; right: 1rem; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.3rem 0.7rem; background: var(--or); color: var(--noir); }
+  .schedule-card.closed .schedule-badge { background: var(--rouge); color: var(--blanc); }
+  .schedule-card.past { opacity: 0.45; }
+  #annonce { display:none; position: relative; z-index: 5; background: var(--rouge); color: var(--blanc); text-align:center; padding: 0.9rem 1.5rem; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.03em; }
+  #annonce.show { display:block; }
+  #annonce strong { color: var(--or-clair); }
+  body.has-annonce nav { top: var(--annonce-h, 0px); }
+
   /* DEVIS */
   #devis { background: var(--noir-doux); position: relative; }
   .devis-inner { max-width: 900px; margin: 0 auto; }
@@ -1368,6 +1391,8 @@
 </nav>
 
 <!-- Hero -->
+<div id="annonce" role="status"></div>
+
 <section id="hero">
   <div class="hero-bg"></div>
   <div class="hero-grain"></div>
@@ -1724,8 +1749,8 @@
   </div>
 
   <div class="week-tabs">
-    <button class="week-tab active" onclick="switchWeek('A')">Semaine A</button>
-    <button class="week-tab" onclick="switchWeek('B')">Semaine B</button>
+    <button class="week-tab active" id="tab-week-A" onclick="switchWeek('A')">Semaine A</button>
+    <button class="week-tab" id="tab-week-B" onclick="switchWeek('B')">Semaine B</button>
   </div>
 
   <div class="schedule-grid active" id="week-A">
@@ -1733,24 +1758,28 @@
       <div class="schedule-day">Mardi</div>
       <div class="schedule-place">Boisville-la-Saint-Père</div>
       <div class="schedule-info">Au stade, 28150<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-1">
       <div class="schedule-day">Mercredi</div>
       <div class="schedule-place">Cernay</div>
       <div class="schedule-info">Au silo, 28120<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-2">
       <div class="schedule-day">Jeudi</div>
       <div class="schedule-place">Santeuil</div>
       <div class="schedule-info">Place de l'église, 28700<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-3">
       <div class="schedule-day">Vendredi</div>
       <div class="schedule-place">Nogent-le-Phaye</div>
       <div class="schedule-info">Place Armand May, 28630<br>Eure-et-Loir<br><strong style="color:var(--vert); font-size:0.65rem; letter-spacing:0.1em;">CHAQUE SEMAINE</strong></div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
   </div>
@@ -1760,29 +1789,33 @@
       <div class="schedule-day">Mardi</div>
       <div class="schedule-place">Bailleau-le-Pin</div>
       <div class="schedule-info">Place de la mairie, 28120<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-1">
       <div class="schedule-day">Mercredi</div>
       <div class="schedule-place">Denonville</div>
       <div class="schedule-info">Place de l'arsenal, 28700<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-2">
       <div class="schedule-day">Jeudi</div>
       <div class="schedule-place">Bouville</div>
       <div class="schedule-info">Place de la mairie, 28800<br>Eure-et-Loir</div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
     <div class="schedule-card reveal reveal-delay-3">
       <div class="schedule-day">Vendredi</div>
       <div class="schedule-place">Nogent-le-Phaye</div>
       <div class="schedule-info">Place Armand May, 28630<br>Eure-et-Loir<br><strong style="color:var(--vert); font-size:0.65rem; letter-spacing:0.1em;">CHAQUE SEMAINE</strong></div>
+      <div class="schedule-hours">18h – 21h30</div>
       <div class="schedule-icon">🍕</div>
     </div>
   </div>
 
-  <p class="loc-note reveal">Retrouvez nos horaires exacts et les actualités sur nos réseaux sociaux</p>
+  <p class="loc-note reveal">Service du mardi au vendredi, de 18h à 21h30 · Fermetures et actualités sur nos réseaux sociaux</p>
 </section>
 
 <!-- Galerie -->
@@ -2017,7 +2050,7 @@
   // Week tabs
   function switchWeek(w) {
     document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    document.getElementById('tab-week-' + w).classList.add('active');
     document.querySelectorAll('.schedule-grid').forEach(g => g.classList.remove('active'));
     document.getElementById('week-' + w).classList.add('active');
   }
@@ -2058,8 +2091,18 @@
   const statsEl = document.querySelector('.about-stats');
   if (statsEl) statsObserver.observe(statsEl);
   // ── COMPTE À REBOURS PROCHAIN PASSAGE ──────────────────────────────
-  // Semaines A = semaines ISO paires, B = impaires
   // Schedule: { dayOfWeek (0=dim,1=lun…), hour, weekType ('A','B','*'), location }
+  // ── FERMETURES EXCEPTIONNELLES ─────────────────────────────────────
+  // Ajouter une ligne par période fermée (dates au format AAAA-MM-JJ, bornes incluses).
+  // Exemple : { du: '2026-12-24', au: '2027-01-04', motif: 'congés de fin d\'année' },
+  const FERMETURES = [
+  ];
+  // Message libre affiché en bandeau en haut du site (laisser '' pour aucun).
+  const ANNONCE = '';
+
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const fermeture = d => { const k = ymd(d); return FERMETURES.find(f => k >= f.du && k <= (f.au || f.du)); };
+
   const schedule = [
     { day: 2, hour: 18, week: 'A', lieu: 'Boisville-la-Saint-Père' },
     { day: 2, hour: 18, week: 'B', lieu: 'Bailleau-le-Pin'         },
@@ -2077,8 +2120,14 @@
     return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
   }
 
+  // Alternance stricte A / B, une semaine sur deux, à partir d'un lundi de semaine A.
+  // (L'ancienne règle « semaine ISO paire = A » se décalait les années à 53 semaines.)
+  const LUNDI_REF_A = [2026, 11, 21]; // lundi 21 décembre 2026 = semaine A (mois comptés de 0)
   function getWeekType(d) {
-    return getISOWeek(d) % 2 === 0 ? 'A' : 'B';
+    const day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const mon = day - ((new Date(day).getUTCDay() + 6) % 7) * 86400000;
+    const n = Math.round((mon - Date.UTC(...LUNDI_REF_A)) / (7 * 86400000));
+    return ((n % 2) + 2) % 2 === 0 ? 'A' : 'B';
   }
 
   function findNextPassage() {
@@ -2090,6 +2139,7 @@
       candidate.setHours(0, 0, 0, 0);
       const dayOfWeek = candidate.getDay() === 0 ? 7 : candidate.getDay(); // lundi=1…dim=7
       const wType = getWeekType(candidate);
+      if (fermeture(candidate)) continue;
 
       for (const s of schedule) {
         const sDay = s.day; // 1=lun, 2=mar, 3=mer, 4=jeu, 5=ven
@@ -2121,6 +2171,7 @@
     const serviceEnd   = 21 * 60 + 30; // 21h30
 
     if (currentMins < serviceStart || currentMins >= serviceEnd) return null;
+    if (fermeture(now)) return null;
 
     for (const s of schedule) {
       if (s.day !== dayOfWeek) continue;
@@ -2185,6 +2236,56 @@
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
+
+  // ── Tournée : ouvre la bonne semaine, dates, jour même, fermetures ──
+  {
+    const now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
+    const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    const finVendredi = new Date(monday); finVendredi.setDate(monday.getDate() + 4); finVendredi.setHours(21, 30, 0, 0);
+    if (now > finVendredi) monday.setDate(monday.getDate() + 7);        // week-end : on montre la semaine suivante
+    const next = new Date(monday); next.setDate(monday.getDate() + 7);
+    const weeks = { [getWeekType(monday)]: monday, [getWeekType(next)]: next };
+    const fmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    ['A', 'B'].forEach(w => {
+      const lundi = weeks[w];
+      document.getElementById('tab-week-' + w).textContent = (lundi === monday ? 'Cette semaine' : 'Semaine suivante');
+      document.querySelectorAll('#week-' + w + ' .schedule-card').forEach((card, i) => {
+        const d = new Date(lundi); d.setDate(lundi.getDate() + 1 + i);    // mardi … vendredi
+        const dayEl = card.querySelector('.schedule-day');
+        const sp = document.createElement('span'); sp.className = 'schedule-date'; sp.textContent = fmt(d);
+        dayEl.appendChild(sp);
+        const f = fermeture(d);
+        const badge = t => { const b = document.createElement('span'); b.className = 'schedule-badge'; b.textContent = t; card.appendChild(b); };
+        if (f) { card.classList.add('closed'); badge('Fermé'); card.querySelector('.schedule-hours').textContent = 'Fermé' + (f.motif ? ' · ' + f.motif : ''); }
+        else if (+d === +today) { card.classList.add('today'); badge(now.getHours() * 60 + now.getMinutes() >= 21 * 60 + 30 ? 'Terminé' : 'Ce soir'); }
+        else if (d < today) card.classList.add('past');
+      });
+    });
+    // Onglets dans l'ordre : cette semaine d'abord
+    const wNow = getWeekType(monday), wNext = getWeekType(next);
+    const tabs = document.querySelector('.week-tabs');
+    tabs.appendChild(document.getElementById('tab-week-' + wNow)); tabs.appendChild(document.getElementById('tab-week-' + wNext));
+    switchWeek(wNow);
+
+    // Bandeau : annonce libre ou fermeture dans les 14 jours
+    const in14 = new Date(today); in14.setDate(today.getDate() + 14);
+    const proche = FERMETURES.find(f => (f.au || f.du) >= ymd(today) && f.du <= ymd(in14));
+    const txt = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const ann = document.getElementById('annonce');
+    if (ANNONCE) ann.textContent = ANNONCE;
+    else if (proche) {
+      ann.append('Fermeture exceptionnelle ');
+      const st = document.createElement('strong');
+      st.textContent = (proche.au && proche.au !== proche.du) ? `du ${txt(proche.du)} au ${txt(proche.au)}` : `le ${txt(proche.du)}`;
+      ann.append(st, proche.motif ? ` (${proche.motif})` : '', '. Merci de votre compréhension !');
+    }
+    if (ann.textContent) {
+      ann.classList.add('show'); document.body.classList.add('has-annonce');
+      const setH = () => document.documentElement.style.setProperty('--annonce-h', (window.scrollY > ann.offsetHeight ? 0 : ann.offsetHeight - window.scrollY) + 'px');
+      setH(); addEventListener('scroll', setH, { passive: true }); addEventListener('resize', setH);
+    }
+  }
+
   // ────────────────────────────────────────────────────────────────────
 
   // ── Formulaire de devis (envoi par e-mail via Web3Forms vers nathbau72@gmail.com) ──
