@@ -462,10 +462,28 @@ def connexion():
                 erreurs.append(f"{hote}, me : {e}")
             continue
         trouves = []  # 3. les comptes autorisés dans la clé, puis les pages Facebook accessibles
+        try:  # la clé peut être celle d'une page Facebook : son compte Instagram lié
+            moi = appel("GET", f"{base}me?fields=id,name&{q}", souple=True)
+            print(f"Clé au nom de « {moi.get('name', '?')} »")
+            try:
+                perms = appel("GET", f"{base}me/permissions?{q}", souple=True).get("data", [])
+                print("Autorisations :", ", ".join(f"{x['permission']}({x['status']})" for x in perms) or "aucune")
+            except ErreurAPI:
+                pass
+            try:
+                pg = appel("GET", f"{base}me?fields=instagram_business_account{{id,username}}&{q}", souple=True)
+                ig = pg.get("instagram_business_account")
+                if ig:
+                    trouves.append((ig["id"], ig.get("username", "?")))
+                else:
+                    print("La page Facebook de cette clé n'est reliée à aucun compte Instagram professionnel.")
+            except ErreurAPI:
+                pass  # ce n'est pas une clé de page
+        except ErreurAPI as e:
+            erreurs.append(f"{hote}, me : {e}")
         try:
             dbg = appel("GET", f"{base}debug_token?input_token={urllib.parse.quote(jeton)}&{q}", souple=True).get("data", {})
-            moi = appel("GET", f"{base}me?fields=id,name&{q}", souple=True)
-            print(f"Clé : {dbg.get('type', '?')} de « {moi.get('name', '?')} », valide={dbg.get('is_valid')}, "
+            print(f"Clé : {dbg.get('type', '?')}, valide={dbg.get('is_valid')}, "
                   f"expire={'jamais' if not dbg.get('expires_at') else dt.datetime.fromtimestamp(dbg['expires_at']).date()}")
             print("Autorisations :", ", ".join(dbg.get("scopes", [])) or "aucune")
             for g in dbg.get("granular_scopes", []):
