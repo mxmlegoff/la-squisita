@@ -283,7 +283,7 @@
   /* HERO */
   #hero {
     min-height: 100vh;
-    padding-bottom: 8.5rem;
+    padding-bottom: 2.5rem;
     position: relative;
     display: flex;
     align-items: center;
@@ -466,7 +466,8 @@
     white-space: nowrap;
   }
   .hero-scroll.gone { opacity: 0 !important; animation: none; transition: opacity 0.4s; pointer-events: none; }
-  @media (max-width: 900px) { #hero { padding-bottom: 7.5rem; } }
+  @media (max-width: 900px) { #hero { padding-bottom: 2rem; } }
+  .hero-scroll.nospace { display: none; }
   @media (max-width: 900px) {
     .hero-scroll {
       bottom: 1rem;
@@ -1990,18 +1991,6 @@
 </footer>
 
 <script>
-  // Effacer le texte du bandeau rouge en douceur au scroll
-  const marqueeTrack = document.querySelector('.marquee-track');
-  window.addEventListener('scroll', () => {
-    const heroH = document.getElementById('hero').offsetHeight;
-    const scrolled = window.scrollY;
-    // Commence à s'effacer à 60% du hero, totalement invisible à 85%
-    const fadeStart = heroH * 0.60;
-    const fadeEnd   = heroH * 0.85;
-    const opacity = 1 - Math.min(Math.max((scrolled - fadeStart) / (fadeEnd - fadeStart), 0), 1);
-    marqueeTrack.style.opacity = opacity;
-  });
-
   // Barre de progression scroll
   const progressBar = document.getElementById('scroll-progress');
   window.addEventListener('scroll', () => {
@@ -2067,13 +2056,23 @@
   window.addEventListener('scroll', () => {
     const hero = document.getElementById('hero');
     const scrolled = window.scrollY;
-    // On décale le contenu à l'intérieur du haut de page (rogné par overflow:hidden),
-    // et non le bloc entier, qui recouvrait sinon le bandeau rouge.
+    // Effet de profondeur sur le décor seulement : le texte et le compteur défilent
+    // normalement, pour que le bandeau rouge reste juste en dessous du drapeau.
     if (scrolled < window.innerHeight) {
-      hero.querySelectorAll(':scope > :not(.hero-bg):not(.hero-grain):not(.hero-scroll)')
+      hero.querySelectorAll(':scope > :not(.hero-bg):not(.hero-grain):not(.hero-scroll):not(.hero-content)')
         .forEach(el => { el.style.translate = `0 ${scrolled * 0.3}px`; });
     }
     document.querySelector('.hero-scroll').classList.toggle('gone', scrolled > 40);
+  });
+  // « Défiler » seulement s'il tient entre le compteur et le bas du haut de page
+  const placeDefiler = () => {
+    const hs = document.querySelector('.hero-scroll'), cd = document.getElementById('hero-countdown');
+    hs.classList.remove('nospace');
+    const libre = document.getElementById('hero').getBoundingClientRect().bottom - cd.getBoundingClientRect().bottom;
+    hs.classList.toggle('nospace', libre < hs.offsetHeight + 40);
+  };
+  addEventListener('load', placeDefiler); addEventListener('resize', placeDefiler);
+  window.addEventListener('scroll', () => {
   });
 
   // Counter animation
