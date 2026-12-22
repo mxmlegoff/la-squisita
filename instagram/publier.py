@@ -410,6 +410,101 @@ def pizza_du_samedi(jour):
     return liste[((samedi - dt.date(2026, 12, 26)).days // 7) % len(liste)]
 
 
+def confettis(im, graine, n=140, zone=None):
+    """Petites paillettes dorées (toujours les mêmes pour une même date)."""
+    import random
+    r = random.Random(graine)
+    d = ImageDraw.Draw(im)
+    w, h = im.size
+    x0, y0, x1, y1 = zone or (0, 0, w, h)
+    for _ in range(n):
+        x, y, t = r.randint(x0, x1), r.randint(y0, y1), r.choice((2, 3, 3, 4, 5, 7))
+        if 70 < x < w - 70 and y > 370 and r.random() < 0.97:  # laisse les textes lisibles
+            continue
+        c = r.choice((OR, OR_CLAIR, OR, (150, 125, 45), BLANC))
+        if t >= 6:  # petite étoile
+            d.line([x - t, y, x + t, y], fill=c, width=2)
+            d.line([x, y - t, x, y + t], fill=c, width=2)
+        else:
+            d.ellipse([x - t / 2, y - t / 2, x + t / 2, y + t / 2], fill=c)
+
+
+def phrase_reprise(jour, site):
+    suite = prochain_passage(jour, site)
+    if not suite:
+        return None
+    return f"Reprise {date_fr(suite[0])} à {suite[1]['lieu']}", suite
+
+
+def post_fete(jour, site, surtitre, titre, lignes, photo=None):
+    W, H = 1080, 1350
+    if photo:
+        im = photo_recadree(photo, W, H)
+        im = Image.composite(Image.new("RGB", (W, H), NOIR), im, degrade(W, H, 150, 235))
+    else:
+        im = Image.new("RGB", (W, H), NOIR)
+        confettis(im, jour.toordinal(), n=420)
+    d = ImageDraw.Draw(im)
+    d.rectangle([40, 40, W - 40, H - 40], outline=(120, 100, 40), width=2)
+    logo(im, W // 2, 230, 220)
+    y = petit_titre(d, 400, surtitre, W, OR_CLAIR, 34)
+    f = ajuster(d, titre, "PlayfairDisplay-Italic.ttf", 150, W - 160)
+    y = centrer(d, y + 20, titre, f, OR, W, ombre=True)
+    drapeau(d, W // 2 - 150, y + 45, 300, 8)
+    y += 90
+    for texte, style in lignes:
+        y += 22
+        if style == "fort":
+            y = centrer(d, y + 18, texte, playfair(50), BLANC, W, ombre=True)
+        elif style == "or":
+            y = centrer(d, y + 18, texte, montserrat(36, 600), OR, W)
+        else:
+            for l in couper(d, texte, cormorant_i(50), W - 200):
+                y = centrer(d, y + 12, l, cormorant_i(50), BLANC, W)
+    centrer(d, H - 110, f"{TELEPHONE}  ·  {SITE}", montserrat(30, 600), GRIS, W)
+    return im
+
+
+def evenement(jour, site):
+    """Posts ponctuels : début des vacances, Noël, réveillon, nouvel an. Renvoie (nom, image, légende) ou None."""
+    f = fermeture(jour, site)
+    rep = phrase_reprise(jour, site)
+    reprise = rep[0] if rep else None
+    if f and "vacances" in f["motif"].lower() and f["du"] == jour:
+        lignes = [(f"du {date_fr(f['du'], False)} au {date_fr(f['au'], False)} inclus", "or"),
+                  ("Le camion fait une petite pause pour se reposer et préparer la suite.", "texte")]
+        if reprise:
+            lignes += [(f"Reprise le {date_fr(rep[1][0])}", "fort"), (rep[1][1]["lieu"] + " · " + HORAIRES, "or")]
+        leg = (f"🎄 La Squisita part en vacances !\n\nLe camion sera fermé du {date_fr(f['du'], False)} au "
+               f"{date_fr(f['au'], False)} inclus.\n"
+               + (f"On se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, de 18h à 21h30.\n" if rep else "")
+               + "\nMerci pour votre fidélité et passez de très belles fêtes ! 🍕\n\n" + HASHTAGS)
+        return "vacances", post_fete(jour, site, "Fermeture", "En vacances", lignes, "img/camion.jpg"), leg
+    if (jour.month, jour.day) == (12, 24):
+        lignes = [("Toute l'équipe de La Squisita vous souhaite un joyeux Noël, entouré de ceux que vous aimez.", "texte")]
+        if reprise and f:
+            lignes.append((reprise, "or"))
+        leg = ("🎄 Joyeux Noël !\n\nToute l'équipe de La Squisita vous souhaite de très belles fêtes, "
+               "et vous remercie pour votre fidélité tout au long de l'année. ❤️\n\n" + HASHTAGS)
+        return "noel", post_fete(jour, site, "24 décembre", "Joyeux Noël", lignes), leg
+    if (jour.month, jour.day) == (12, 31):
+        lignes = [(f"Merci pour cette belle année {jour.year} à vos côtés, dans tous nos villages !", "texte"),
+                  ("Bon réveillon à tous", "fort")]
+        leg = (f"🥂 Dernier jour de {jour.year} !\n\nMerci à vous tous pour cette belle année : vos visites, "
+               "vos commandes et vos sourires à chaque soirée. Passez un excellent réveillon !\n\n" + HASHTAGS)
+        return "reveillon", post_fete(jour, site, "Saint-Sylvestre", "Bon réveillon", lignes), leg
+    if (jour.month, jour.day) == (1, 1):
+        lignes = [("Santé, bonheur et de bonnes pizzas pour cette nouvelle année !", "texte")]
+        if reprise:
+            lignes.append((reprise, "or"))
+        leg = (f"🎉 Bonne année {jour.year} !\n\nToute l'équipe de La Squisita vous souhaite une très belle année, "
+               "pleine de bonheur… et de bonnes pizzas."
+               + (f"\n\nOn se retrouve {date_fr(rep[1][0])} à {rep[1][1]['lieu']}, dès 18h ! 🍕" if rep else "")
+               + "\n\n" + HASHTAGS)
+        return "nouvel-an", post_fete(jour, site, "1er janvier", f"Bonne année {jour.year}", lignes), leg
+    return None
+
+
 # ───────────────────────── Plan du jour ─────────────────────────
 
 PHOTOS_STORY = ["img/pizza8.jpg", "img/pizza3.jpg", "img/pizza7.jpg", "img/pizza6.jpg", "img/pizza9.jpg",
@@ -473,6 +568,13 @@ def preparer(jour, sortie):
         plan["publications"].append({"type": "IMAGE", "fichier": fichier, "legende": legende})
     else:
         plan["raison"] = "dimanche : rien à publier"
+
+    ev = evenement(jour, site)
+    if ev:
+        fichier = f"{jour.isoformat()}-{ev[0]}.jpg"
+        ev[1].save(sortie / fichier, quality=92)
+        plan["publications"].insert(0, {"type": "IMAGE", "fichier": fichier, "legende": ev[2]})
+        plan.pop("raison", None)
 
     f = fermeture(jour, site)
     programme = any(p["fichier"].endswith("semaine.jpg") for p in plan["publications"])
@@ -624,6 +726,9 @@ def publier(plan_chemin, url_images):
             time.sleep(5)
         res = appel("POST", f"{base}{compte}/media_publish", {"creation_id": conteneur, "access_token": jeton})
         print(f"Publié ({pub['type']}) : {pub['fichier']} → {res.get('id')}")
+        if os.environ.get("JOURNAL"):
+            with open(os.environ["JOURNAL"], "a", encoding="utf-8") as j:
+                j.write(pub["fichier"] + "\n")
 
 
 def main():

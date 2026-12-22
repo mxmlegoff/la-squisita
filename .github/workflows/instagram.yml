@@ -80,13 +80,20 @@ jobs:
             touch journal.txt
             cd ..
           fi
-          deja=0
+          # ne garder que ce qui n'a pas encore été publié (journal.txt)
+          python3 - <<'PY'
+          import json
+          plan = json.load(open("sortie/plan.json"))
+          deja = set(open("medias/journal.txt").read().split()) if __import__("os").path.exists("medias/journal.txt") else set()
+          plan["publications"] = [p for p in plan["publications"] if p["fichier"] not in deja]
+          json.dump(plan, open("sortie/plan.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          reste=$(python3 -c "import json;print(len(json.load(open('sortie/plan.json'))['publications']))")
+          if [ "$reste" = 0 ]; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Déjà publié : on ne republie pas."; exit 0; fi
+          echo "deja=0" >> "$GITHUB_OUTPUT"
           for f in $(python3 -c "import json;[print(p['fichier']) for p in json.load(open('sortie/plan.json'))['publications']]"); do
-            grep -qx "$f" medias/journal.txt 2>/dev/null && deja=1
             cp "sortie/$f" medias/
           done
-          echo "deja=$deja" >> "$GITHUB_OUTPUT"
-          if [ "$deja" = 1 ]; then echo "Déjà publié aujourd'hui : on ne republie pas."; exit 0; fi
           cd medias && git add -A && (git diff --cached --quiet || git commit -qm "Images du ${{ inputs.date || 'jour' }}") && git push -q origin "$BRANCHE_MEDIAS"
 
       - name: Publier sur Instagram
@@ -104,7 +111,7 @@ jobs:
           URL="https://raw.githubusercontent.com/${{ github.repository }}/$BRANCHE_MEDIAS"
           premier=$(python3 -c "import json;print(json.load(open('sortie/plan.json'))['publications'][0]['fichier'])")
           for i in $(seq 1 20); do curl -sfI "$URL/$premier" >/dev/null && break; sleep 6; done
-          python3 instagram/publier.py publier --plan sortie/plan.json --url-images "$URL"
+          JOURNAL=medias/journal.txt python3 instagram/publier.py publier --plan sortie/plan.json --url-images "$URL" || echec=1
           cd medias
-          python3 -c "import json;[print(p['fichier']) for p in json.load(open('../sortie/plan.json'))['publications']]" >> journal.txt
-          git add journal.txt && git commit -qm "Publié : $premier" && git push -q origin "$BRANCHE_MEDIAS"
+          (git diff --cached --quiet || git commit -qm "Publié : $premier") && git push -q origin "$BRANCHE_MEDIAS"
+          [ -z "$echec" ]
