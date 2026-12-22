@@ -414,7 +414,11 @@ def preparer(jour, sortie):
 
 # ───────────────────────── Publication ─────────────────────────
 
-def appel(methode, url, donnees=None):
+class ErreurAPI(Exception):
+    pass
+
+
+def appel(methode, url, donnees=None, souple=False):
     corps = urllib.parse.urlencode(donnees).encode() if donnees else None
     req = urllib.request.Request(url, data=corps, method=methode)
     try:
@@ -422,41 +426,61 @@ def appel(methode, url, donnees=None):
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")
+        if souple:
+            raise ErreurAPI(f"{e.code} : {detail}")
         sys.exit(f"Erreur Instagram {e.code} : {detail}")
 
 
 def connexion():
     """Renvoie (adresse de l'API, jeton, identifiant du compte, nom du compte).
-    Si IG_USER_ID n'est pas fourni, le compte est retrouvé à partir du jeton."""
+    Si IG_USER_ID est absent ou ne convient pas, le compte est retrouvé à partir du jeton."""
     jeton = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not jeton:
         sys.exit("IG_ACCESS_TOKEN doit être défini (secret GitHub).")
-    hote = os.environ.get("IG_GRAPH_HOST") or ("graph.instagram.com" if jeton.startswith("IG") else "graph.facebook.com")
-    version = os.environ.get("IG_GRAPH_VERSION", "").strip() or ("" if hote == "graph.instagram.com" else "v21.0")
-    base = f"https://{hote}/" + (f"{version}/" if version else "")
-    q = "access_token=" + urllib.parse.quote(jeton)
     compte = os.environ.get("IG_USER_ID", "").strip()
     voulu = os.environ.get("IG_USERNAME", "la_squisita28").strip().lstrip("@").lower()
+    q = "access_token=" + urllib.parse.quote(jeton)
+    version = os.environ.get("IG_GRAPH_VERSION", "").strip() or "v21.0"
+    hotes = [os.environ["IG_GRAPH_HOST"]] if os.environ.get("IG_GRAPH_HOST") else (
+        ["graph.instagram.com", "graph.facebook.com"] if jeton.startswith("IG") else ["graph.facebook.com", "graph.instagram.com"])
+    erreurs = []
 
-    if hote == "graph.instagram.com":
-        moi = appel("GET", f"{base}me?fields=user_id,username&{q}")
-        return base, jeton, compte or str(moi.get("user_id") or moi["id"]), moi.get("username", "?")
-
-    if compte:
-        info = appel("GET", f"{base}{compte}?fields=username&{q}")
-        return base, jeton, compte, info.get("username", "?")
-    trouves = []
-    pages = appel("GET", f"{base}me/accounts?fields=name,instagram_business_account{{id,username}}&limit=100&{q}")
-    for page in pages.get("data", []):
-        ig = page.get("instagram_business_account")
-        if ig:
-            trouves.append((ig["id"], ig.get("username", "?")))
-    if not trouves:
-        sys.exit("Aucun compte Instagram professionnel relié à ce jeton (vérifier la page Facebook liée au compte).")
-    for ident, nom in trouves:
-        if nom.lower() == voulu:
-            return base, jeton, ident, nom
-    return base, jeton, trouves[0][0], trouves[0][1]
+    for hote in hotes:
+        base = f"https://{hote}/{version}/"
+        if compte:  # 1. le numéro fourni
+            try:
+                info = appel("GET", f"{base}{compte}?fields=username&{q}", souple=True)
+                return base, jeton, compte, info.get("username", "?")
+            except ErreurAPI as e:
+                erreurs.append(f"{hote}, numéro IG_USER_ID : {e}")
+        if hote == "graph.instagram.com":  # 2. le compte du jeton Instagram
+            try:
+                moi = appel("GET", f"{base}me?fields=user_id,username&{q}", souple=True)
+                print("(IG_USER_ID ignoré : le compte a été retrouvé à partir de la clé)" if compte else "", end="")
+                return base, jeton, str(moi.get("user_id") or moi["id"]), moi.get("username", "?")
+            except ErreurAPI as e:
+                erreurs.append(f"{hote}, me : {e}")
+            continue
+        trouves = []  # 3. les pages Facebook (et entreprises) accessibles par le jeton
+        for chemin in ("me/accounts", "me/businesses"):
+            try:
+                if chemin == "me/accounts":
+                    r = appel("GET", f"{base}me/accounts?fields=name,instagram_business_account{{id,username}}&limit=100&{q}", souple=True)
+                    trouves += [(p["instagram_business_account"]["id"], p["instagram_business_account"].get("username", "?"))
+                                for p in r.get("data", []) if p.get("instagram_business_account")]
+                else:
+                    r = appel("GET", f"{base}me/businesses?fields=instagram_business_accounts{{id,username}}&limit=100&{q}", souple=True)
+                    for b in r.get("data", []):
+                        trouves += [(x["id"], x.get("username", "?")) for x in b.get("instagram_business_accounts", {}).get("data", [])]
+            except ErreurAPI as e:
+                erreurs.append(f"{hote}, {chemin} : {e}")
+        if trouves:
+            for ident, nom in trouves:
+                if nom.lower() == voulu:
+                    return base, jeton, ident, nom
+            return base, jeton, trouves[0][0], trouves[0][1]
+        erreurs.append(f"{hote} : aucun compte Instagram professionnel trouvé")
+    sys.exit("Impossible de trouver le compte Instagram avec cette clé :\n- " + "\n- ".join(erreurs))
 
 
 def verifier():
