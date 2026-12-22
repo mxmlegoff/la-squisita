@@ -213,6 +213,11 @@
   }
   .cursor.hover { width: 20px; height: 20px; background: var(--or); }
   .cursor-ring.hover { width: 50px; height: 50px; opacity: 0.3; }
+  /* Téléphones et tablettes : pas de curseur personnalisé */
+  @media (hover: none) and (pointer: coarse) {
+    .cursor, .cursor-ring { display: none !important; }
+    body, body * { cursor: auto !important; }
+  }
 
   /* NAV */
   nav {
