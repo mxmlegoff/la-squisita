@@ -1148,6 +1148,8 @@
   .devis-form textarea { min-height: 90px; resize: vertical; }
   .devis-form .btn-primary { justify-self: start; cursor: none; font-family:'Montserrat',sans-serif; }
   .devis-form .btn-primary:disabled { opacity: 0.6; }
+  .devis-rgpd { font-size: 0.75rem; color: var(--texte-muted); margin: -0.6rem 0 0; }
+  .devis-rgpd a { color: var(--or); }
   .devis-hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .devis-status { font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-style:italic; min-height:1.5em; margin:0; }
   .devis-status.ok { color: var(--or-clair); }
@@ -1925,6 +1927,7 @@
       <label class="devis-hp" aria-hidden="true">Site<input id="fSite" type="text" tabindex="-1" autocomplete="off"></label>
       <button class="btn-primary full" type="submit" id="fSend"><span>Envoyer ma demande</span></button>
       <p class="devis-status full" id="fStatus" role="status" aria-live="polite"></p>
+      <p class="devis-rgpd full">Vos informations servent uniquement à répondre à votre demande. <a href="mentions-legales.html#donnees">En savoir plus</a></p>
       <div class="devis-out full" id="fOut">
         <p><strong>L'envoi n'a pas abouti.</strong> Envoyez-nous ce texte par e-mail à nathbau72@gmail.com ou par SMS, ou appelez le 06 26 14 59 49.</p>
         <pre id="fOutTxt"></pre>
@@ -1973,7 +1976,7 @@
                 border: 1px solid rgba(212,175,55,0.35); background:rgba(0,0,0,0.3);">
     La <span>Squisita</span>
   </div>
-  <div class="footer-text">© 2025 La Squisita — Tous droits réservés · Pizzas artisanales en Eure-et-Loir</div>
+  <div class="footer-text">© <span id="footer-annee">2026</span> La Squisita — Tous droits réservés · Pizzas artisanales en Eure-et-Loir · <a href="mentions-legales.html" style="color:var(--or);">Mentions légales</a></div>
   <div class="footer-flag">
     <div class="flag-bar" style="background:#009246;"></div>
     <div class="flag-bar" style="background:#FFFFFF;"></div>
@@ -2296,6 +2299,8 @@
   }
 
   // ────────────────────────────────────────────────────────────────────
+
+  document.getElementById('footer-annee').textContent = new Date().getFullYear();
 
   // ── Formulaire de devis (envoi par e-mail via Web3Forms vers nathbau72@gmail.com) ──
   {
