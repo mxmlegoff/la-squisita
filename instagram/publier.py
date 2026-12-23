@@ -481,14 +481,13 @@ def visuel_menu(cle, W, H):
 
 
 def menu_du_jour(jour, site):
-    """Pendant des vacances : la carte en 4 épisodes, un jour sur deux à partir du 4e jour."""
+    """Pendant des vacances : la carte en 4 épisodes (tomate, crème, spéciales, desserts)."""
     f = fermeture(jour, site)
     if not f or "vacances" not in f["motif"].lower():
         return None
     n = (jour - f["du"]).days
-    if n in (3, 5, 7, 9):
-        return CATEGORIES[(n - 3) // 2][0]
-    return None
+    jours = (3, 5, 7, 8)  # 4e, 6e, 8e et 9e jours (desserts la veille du réveillon pour les vacances de Noël)
+    return CATEGORIES[jours.index(n)][0] if n in jours else None
 
 
 def story_depuis_post(post):
