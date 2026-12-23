@@ -40,6 +40,8 @@ connexion Instagram ») : en mode essai, cela permet de tester la clé sans publ
 
 - **Fermetures, villages, carte** : dans `index.html`, comme pour le site.
 - **Pizzas du samedi** : `instagram/pizzas.json` (nom exact de la carte + photo du dossier `img/`).
+  Ce même fichier sert au site : sur la carte, une pizza qui a une photo (ou un dessert listé
+  dans `autres_photos`) devient cliquable et affiche sa photo.
 - **Heure de publication** : ligne `cron` de `.github/workflows/instagram.yml` (heure UTC).
 
 Les images publiées sont gardées dans la branche `instagram-medias`

@@ -1378,6 +1378,50 @@
     font-style: italic;
     color: rgba(255,255,255,0.45);
   }
+  /* ── Photos des pizzas (carte) ───────────────────────────── */
+  .menu-item.has-photo { cursor: pointer; }
+  .photo-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    margin-left: 0.6rem; padding: 0.15rem 0.55rem; vertical-align: middle;
+    font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--or); border: 1px solid rgba(212,175,55,0.45); border-radius: 999px;
+    background: transparent; cursor: pointer; transition: background 0.25s, color 0.25s;
+  }
+  .photo-btn svg { width: 13px; height: 13px; }
+  .menu-item.has-photo:hover .photo-btn, .photo-btn:focus-visible { background: var(--or); color: var(--noir); }
+  .dessert-item.has-photo { cursor: pointer; }
+  .dessert-item .photo-btn { margin: 0.8rem 0 0; }
+
+  .pizza-modal {
+    position: fixed; inset: 0; z-index: 9990; display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem; background: rgba(5,5,5,0.88); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+  }
+  .pizza-modal.open { opacity: 1; visibility: visible; }
+  .pizza-modal-box {
+    position: relative; width: min(560px, 100%); max-height: 100%; overflow: auto;
+    background: var(--noir-doux); border: 1px solid rgba(212,175,55,0.35);
+    transform: translateY(20px) scale(0.97); transition: transform 0.35s;
+  }
+  .pizza-modal.open .pizza-modal-box { transform: none; }
+  .pizza-modal-box img { display: block; width: 100%; max-height: 62vh; object-fit: cover; background: #000; }
+  .pizza-modal-flag { height: 5px; background: linear-gradient(90deg, var(--vert) 33.3%, #fff 33.3% 66.6%, var(--rouge) 66.6%); }
+  .pizza-modal-txt { padding: 1.4rem 1.6rem 1.6rem; text-align: center; }
+  .pizza-modal-txt h3 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 2rem; color: var(--or); margin: 0 0 0.5rem; }
+  .pizza-modal-txt p { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: rgba(255,255,255,0.85); margin: 0 0 0.8rem; }
+  .pizza-modal-prix { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #fff; }
+  .pizza-modal-mention { display: block; margin-top: 0.4rem; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; color: var(--or-clair); }
+  .pizza-modal-close {
+    position: absolute; top: 0.7rem; right: 0.7rem; width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: rgba(0,0,0,0.6); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+  }
+  .pizza-modal-close:hover { background: var(--rouge); }
+  body.modal-ouvert { overflow: hidden; }
+  @media (max-width: 600px) {
+    .pizza-modal-box img { max-height: 48vh; }
+    .pizza-modal-txt { padding: 1rem 1.2rem 1.2rem; }
+    .pizza-modal-txt p { font-size: 1.05rem; }
+  }
 </style>
 </head>
 <body>
@@ -2356,6 +2400,80 @@
       } finally { $('fSend').disabled = false; }
     });
   }
+</script>
+<!-- Photo d'une pizza (carte) -->
+<div class="pizza-modal" id="pizza-modal" role="dialog" aria-modal="true" aria-labelledby="pizza-modal-nom" aria-hidden="true">
+  <div class="pizza-modal-box">
+    <button class="pizza-modal-close" id="pizza-modal-close" aria-label="Fermer">×</button>
+    <img id="pizza-modal-img" alt="">
+    <div class="pizza-modal-flag"></div>
+    <div class="pizza-modal-txt">
+      <h3 id="pizza-modal-nom"></h3>
+      <p id="pizza-modal-ing"></p>
+      <div class="pizza-modal-prix" id="pizza-modal-prix"></div>
+      <span class="pizza-modal-mention" id="pizza-modal-mention"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Carte : les pizzas qui ont une photo (liste dans instagram/pizzas.json) s'ouvrent au clic.
+  (function () {
+    const modal = document.getElementById('pizza-modal');
+    const img = document.getElementById('pizza-modal-img');
+    let dernierFocus = null;
+    const icone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+    function ouvrir(nom, photo, ing, prix, mention) {
+      dernierFocus = document.activeElement;
+      img.src = photo; img.alt = 'Pizza ' + nom;
+      document.getElementById('pizza-modal-nom').textContent = nom;
+      document.getElementById('pizza-modal-ing').textContent = ing;
+      document.getElementById('pizza-modal-prix').textContent = prix;
+      document.getElementById('pizza-modal-mention').textContent = mention;
+      modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-ouvert');
+      document.getElementById('pizza-modal-close').focus();
+    }
+    function fermer() {
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-ouvert');
+      if (dernierFocus) dernierFocus.focus();
+    }
+    modal.addEventListener('click', e => { if (e.target === modal) fermer(); });
+    document.getElementById('pizza-modal-close').addEventListener('click', fermer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) fermer(); });
+
+    function brancher(item, nomSel, ingSel, prixSel, photo) {
+      const nomEl = item.querySelector(nomSel);
+      const nom = nomEl.textContent.trim();
+      const ing = (item.querySelector(ingSel) || {}).innerText || '';
+      const prix = (item.querySelector(prixSel) || {}).textContent || '';
+      const mention = ((item.querySelector('.item-special') || {}).textContent || '').replace('⭐', '').trim();
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'photo-btn';
+      btn.innerHTML = icone + 'Photo';
+      btn.setAttribute('aria-label', 'Voir la photo de la ' + nom);
+      (item.classList.contains('dessert-item') ? item : nomEl).appendChild(btn);
+      item.classList.add('has-photo');
+      item.addEventListener('click', () => ouvrir(nom, photo, ing.replace(/\s*\n\s*/g, ' '), prix.trim(), mention));
+      const pre = new Image(); // précharge au survol
+      item.addEventListener('mouseenter', () => { if (!pre.src) pre.src = photo; }, { once: true });
+    }
+
+    fetch('instagram/pizzas.json').then(r => r.json()).then(d => {
+      const photos = Object.assign({}, d.autres_photos || {});
+      (d.pizzas || []).forEach(p => { if (p.photo) photos[p.nom] = p.photo; });
+      document.querySelectorAll('.menu-item').forEach(it => {
+        const n = it.querySelector('.item-name'); if (n && photos[n.textContent.trim()])
+          brancher(it, '.item-name', '.item-ingredients', '.item-price', photos[n.textContent.trim()]);
+      });
+      document.querySelectorAll('.dessert-item').forEach(it => {
+        const n = it.querySelector('.dessert-name'); if (n && photos[n.textContent.trim()])
+          brancher(it, '.dessert-name', '.dessert-desc', '.dessert-price', photos[n.textContent.trim()]);
+      });
+    }).catch(() => {});
+  })();
 </script>
 </body>
 </html>

@@ -30,5 +30,6 @@
     { "nom": "Trente" },
     { "nom": "Foggio", "photo": "img/pizza1.jpg" },
     { "nom": "Bari" }
-  ]
+  ],
+  "autres_photos": { "Calzone Sucrée": "img/pizza5.jpg" }
 }
