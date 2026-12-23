@@ -1,6 +1,6 @@
 # Publications Instagram automatiques
 
-Chaque matin vers 10 h (11 h en été), GitHub lance `instagram/publier.py` :
+Chaque matin vers 9 h (10 h en été), avec des créneaux de secours dans la journée, GitHub lance `instagram/publier.py` :
 
 | Jour | Publication |
 |---|---|
