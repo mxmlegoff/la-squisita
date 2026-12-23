@@ -399,6 +399,98 @@ def post_ce_soir(jour, p, photo):
     return im
 
 
+CATEGORIES = [("tomate", "Base tomate", "Nos pizzas"), ("creme", "Base crème", "Nos pizzas"),
+              ("speciales", "Les spéciales", "Nos pizzas"), ("desserts", "Les desserts", "Pour finir")]
+
+
+def lire_menu():
+    """Carte du site par catégorie : [(nom, ingrédients, prix, mention)]."""
+    s = (RACINE / "index.html").read_text(encoding="utf-8")
+    menu = {}
+    for cle, _, _ in CATEGORIES:
+        if cle == "desserts":
+            bloc = s[s.index('id="desserts-tab"'):]
+            bloc = bloc[:bloc.index("</section>")] if "</section>" in bloc else bloc
+            items = [(nettoyer(n), nettoyer(i).replace("\n", " "), nettoyer(p), "") for n, i, p in re.findall(
+                r'<div class="dessert-name">(.*?)</div>\s*<div class="dessert-desc">(.*?)</div>\s*'
+                r'<div class="dessert-price">(.*?)</div>', bloc, re.S)]
+        else:
+            debut = s.index(f'id="tab-{cle}"')
+            bloc = s[debut:s.index('<div class="menu-grid', debut + 10)]
+            items = []
+            for m in re.finditer(r'<div class="item-name">(.*?)</div>\s*<div class="item-ingredients">(.*?)</div>(.*?)'
+                                 r'<div class="item-price">(.*?)</div>', bloc, re.S):
+                sp = re.search(r'<div class="item-special">(.*?)</div>', m[3], re.S)
+                items.append((nettoyer(m[1]), nettoyer(m[2]).replace("(", "").replace(")", ""), nettoyer(m[4]),
+                              nettoyer(sp[1]).replace("⭐", "").strip() if sp else ""))
+        menu[cle] = items
+    return menu
+
+
+def visuel_menu(cle, W, H):
+    titre, surtitre = next((t, st) for c, t, st in CATEGORIES if c == cle)
+    items = lire_menu()[cle]
+    im = Image.new("RGB", (W, H), NOIR)
+    d = ImageDraw.Draw(im)
+    d.rectangle([30, 30, W - 30, H - 30], outline=(90, 76, 30), width=2)
+    haut = 110 if H > 1500 else 60
+    logo(im, W // 2, haut + 55, 110)
+    y = petit_titre(d, haut + 130, surtitre, W, OR_CLAIR, 28)
+    y = centrer(d, y + 5, titre, playfair_i(86 if H > 1500 else 76), OR, W)
+    drapeau(d, W // 2 - 120, y + 28, 240, 6)
+    y += 60
+    bas = H - (150 if H > 1500 else 105)
+    photo = {"speciales": "img/pizza8.jpg", "desserts": "img/pizza5.jpg"}.get(cle)
+    if photo and len(items) <= 4:  # peu de lignes : une photo pour remplir
+        hp = int((bas - y) * (0.42 if len(items) <= 2 else 0.34))
+        im.paste(photo_recadree(photo, W - 120, hp), (60, int(y)))
+        y += hp + 40
+    deux = len(items) > 7
+    cols = 2 if deux else 1
+    par_col = -(-len(items) // cols)
+    larg = (W - 120 - (40 if deux else 0)) // cols
+    hauteur = (bas - y) / par_col
+    if hauteur > 230:  # peu de pizzas : on resserre et on centre le bloc
+        y += (hauteur - 230) * par_col / 2
+        hauteur = 230
+    # tailles selon la place disponible
+    tn = max(24, min(44, int(hauteur * (0.34 if deux else 0.30))))
+    ti = max(17, min(32, int(tn * 0.68)))
+    fn, fi, fp, fs = playfair(tn), cormorant_i(ti), montserrat(int(tn * 0.72), 700), montserrat(int(ti * 0.85), 600)
+    for k, (nom, ing, prix, mention) in enumerate(items):
+        c, r = divmod(k, par_col)
+        x = 60 + c * (larg + 40)
+        yy = y + r * hauteur
+        d.text((x, yy), nom, font=fn, fill=BLANC)
+        lp = d.textlength(prix, font=fp)
+        d.text((x + larg - lp, yy + tn * 0.18), prix, font=fp, fill=OR)
+        ln = d.textlength(nom, font=fn)
+        if x + ln + 16 < x + larg - lp - 16:  # pointillés entre le nom et le prix
+            d.line([x + ln + 12, yy + tn * 0.82, x + larg - lp - 12, yy + tn * 0.82], fill=(90, 76, 30), width=1)
+        ly = yy + tn * 1.22
+        lignes = couper(d, ing, fi, larg)
+        place = int((hauteur - tn * 1.25 - (fs.size * 1.3 if mention else 0)) // (ti * 1.15))
+        for l in lignes[:max(1, place)]:
+            d.text((x, ly), l, font=fi, fill=GRIS)
+            ly += ti * 1.15
+        if mention:
+            d.text((x, ly + 2), mention, font=fs, fill=OR_CLAIR)
+    drapeau(d, W // 2 - 120, H - (125 if H > 1500 else 92), 240, 6)
+    centrer(d, H - (100 if H > 1500 else 76), f"Commandes : {TELEPHONE}  ·  {SITE}", montserrat(28, 600), BLANC, W)
+    return im
+
+
+def menu_du_jour(jour, site):
+    """Pendant des vacances : la carte en 4 épisodes, un jour sur deux à partir du 4e jour."""
+    f = fermeture(jour, site)
+    if not f or "vacances" not in f["motif"].lower():
+        return None
+    n = (jour - f["du"]).days
+    if n in (3, 5, 7, 9):
+        return CATEGORIES[(n - 3) // 2][0]
+    return None
+
+
 def story_depuis_post(post):
     """Story 1080×1920 : le post au centre, sur un fond flou du même visuel."""
     W, H = 1080, 1920
@@ -629,6 +721,22 @@ def preparer(jour, sortie):
                    + f"\n\n{HASHTAGS}")
         plan["publications"].append({"type": "IMAGE", "fichier": fp, "legende": legende, "story": False})
         plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
+        plan.pop("raison", None)
+
+    cle = menu_du_jour(jour, site)
+    if cle:
+        titre = next(t for c, t, _ in CATEGORIES if c == cle)
+        items = lire_menu()[cle]
+        fp, fs = f"{jour.isoformat()}-menu-{cle}.jpg", f"{jour.isoformat()}-menu-{cle}-story.jpg"
+        visuel_menu(cle, 1080, 1350).save(sortie / fp, quality=93)
+        visuel_menu(cle, 1080, 1920).save(sortie / fs, quality=92)
+        lignes = "\n".join(f"• {n} – {p} : {i}" + (f" ({m})" if m else "") for n, i, p, m in items)
+        if len(lignes) > 1800:  # limite Instagram : 2 200 caractères par légende
+            lignes = "\n".join(f"• {n} – {p}" + (f" ({m})" if m else "") for n, _, p, m in items)
+        legende = (f"📜 La carte : {titre.lower()} !\n\n{lignes}\n\nTous les ingrédients sur {SITE} 🍕"
+                   f"\nCommandes au {TELEPHONE}.\n\n{HASHTAGS}")
+        plan["publications"].append({"type": "IMAGE", "fichier": fp, "legende": legende, "story": False})
+        plan["publications"].append({"type": "STORIES", "fichier": fs, "legende": ""})
         plan.pop("raison", None)
 
     # chaque post est aussi publié en story (le lundi, la story du programme existe déjà)
