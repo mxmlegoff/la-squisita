@@ -3,7 +3,7 @@
 
 Chaque jour, le programme regarde la date (heure de Paris) et prépare :
   - lundi          : un post avec la tournée de la semaine ;
-  - mardi→vendredi : une story « Ce soir à … » avec l'emplacement du jour ;
+  - mardi→vendredi : une story et un post « Ce soir à … » avec l'emplacement du jour ;
   - samedi         : un post qui présente une pizza (à tour de rôle, voir pizzas.json) ;
   - vacances       : chaque jour une story « Découverte du jour » (une pizza), sauf
                      le lundi où le programme de la semaine est publié.
@@ -319,7 +319,7 @@ def visuel_italie(w, h):
     return im
 
 
-def post_pizza(nom, infos, photo, cadrage=0.5):
+def post_pizza(nom, infos, photo, cadrage=0.5, etiquette="LA PIZZA DE LA SEMAINE"):
     W, H = 1080, 1350
     im = Image.new("RGB", (W, H), NOIR)
     ing = infos["ingredients"].replace("(", "").replace(")", "")
@@ -334,7 +334,7 @@ def post_pizza(nom, infos, photo, cadrage=0.5):
     drapeau(d, 0, hp, W, 8)
     # étiquette
     f = montserrat(26, 700)
-    t = espace("LA PIZZA DE LA SEMAINE", 2)
+    t = espace(etiquette, 2)
     lt = d.textlength(t, font=f)
     d.rectangle([60, 60, 60 + lt + 50, 118], fill=ROUGE)
     d.text((85, 73), t, font=f, fill=BLANC)
@@ -378,6 +378,24 @@ def story_decouverte(jour, nom, infos, photo, cadrage, site):
         centrer(d, H - 230, "Le camion est en vacances", montserrat(34, 500), GRIS, W)
         centrer(d, H - 180, f"Retour {date_fr(suite[0])} à {suite[1]['lieu']}", montserrat(34, 600), OR, W)
     centrer(d, H - 110, f"{TELEPHONE}  ·  {SITE}", montserrat(32, 600), GRIS, W)
+    return im
+
+
+def post_ce_soir(jour, p, photo):
+    W, H = 1080, 1350
+    im = photo_recadree(photo, W, H).filter(ImageFilter.GaussianBlur(1.2))
+    im = Image.composite(Image.new("RGB", (W, H), NOIR), im, degrade(W, H, 120, 235))
+    d = ImageDraw.Draw(im)
+    logo(im, W // 2, 190, 170)
+    y = petit_titre(d, 340, "Ce soir", W, OR_CLAIR, 40)
+    f = ajuster(d, p["lieu"], "PlayfairDisplay.ttf", 120, W - 120)
+    y = centrer(d, y + 30, p["lieu"], f, BLANC, W, ombre=True)
+    y = centrer(d, y + 30, p["adresse"], montserrat(40, 500), GRIS, W)
+    y = centrer(d, y + 50, HORAIRES, playfair(90), OR, W)
+    centrer(d, y + 25, date_fr(jour).capitalize(), cormorant_i(52), BLANC, W)
+    drapeau(d, W // 2 - 150, H - 220, 300, 8)
+    centrer(d, H - 180, f"Commandez au {TELEPHONE}", montserrat(38, 600), BLANC, W)
+    centrer(d, H - 120, SITE, montserrat(32, 600), OR, W)
     return im
 
 
@@ -533,6 +551,11 @@ def preparer(jour, sortie):
             photo = PHOTOS_STORY[jour.toordinal() % len(PHOTOS_STORY)]
             fichier = f"{jour.isoformat()}-story.jpg"
             story_du_jour(jour, p, photo).save(sortie / fichier, quality=90)
+            fp = f"{jour.isoformat()}-ce-soir-post.jpg"
+            post_ce_soir(jour, p, photo).save(sortie / fp, quality=92)
+            legende = (f"📍 Ce soir, on est à {p['lieu']} !\n{p['adresse']} · de {HORAIRES.replace(' – ', ' à ')}\n\n"
+                       f"Commandez au {TELEPHONE} pour éviter l'attente 🍕\n\n{HASHTAGS}")
+            plan["publications"].append({"type": "IMAGE", "fichier": fp, "legende": legende, "story": False})
             plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
         else:
             plan["raison"] = "jour de fermeture"
@@ -595,12 +618,22 @@ def preparer(jour, sortie):
         fichier = f"{jour.isoformat()}-decouverte.jpg"
         story_decouverte(jour, choix["nom"], infos, choix.get("photo"), choix.get("cadrage", 0.5), site).save(
             sortie / fichier, quality=90)
+        fp = f"{jour.isoformat()}-decouverte-post.jpg"
+        post_pizza(choix["nom"], infos, choix.get("photo"), choix.get("cadrage", 0.5), "DÉCOUVERTE DU JOUR").save(
+            sortie / fp, quality=92)
+        suite = prochain_passage(jour, site)
+        legende = (f"🍕 Découverte du jour : la {choix['nom']} !\n\n{infos['ingredients']}\n{infos['prix']}"
+                   + (f" · {infos['special']}" if infos.get("special") else "")
+                   + ("\n\nLe camion est en vacances : on se retrouve "
+                      f"{date_fr(suite[0])} à {suite[1]['lieu']}, de {HORAIRES.replace(' – ', ' à ')} !" if suite and f else "")
+                   + f"\n\n{HASHTAGS}")
+        plan["publications"].append({"type": "IMAGE", "fichier": fp, "legende": legende, "story": False})
         plan["publications"].append({"type": "STORIES", "fichier": fichier, "legende": ""})
         plan.pop("raison", None)
 
     # chaque post est aussi publié en story (le lundi, la story du programme existe déjà)
     for pub in list(plan["publications"]):
-        if pub["type"] != "IMAGE" or pub["fichier"].endswith("-semaine.jpg"):
+        if pub["type"] != "IMAGE" or pub["fichier"].endswith("-semaine.jpg") or pub.get("story") is False:
             continue
         fichier = pub["fichier"].replace(".jpg", "-story.jpg")
         story_depuis_post(Image.open(sortie / pub["fichier"])).save(sortie / fichier, quality=90)
