@@ -91,10 +91,18 @@ jobs:
           plan = json.load(open("sortie/plan.json"))
           deja = set(open("medias/journal.txt").read().split()) if __import__("os").path.exists("medias/journal.txt") else set()
           plan["publications"] = [p for p in plan["publications"] if p["fichier"] not in deja]
+          # publication de l'après-midi : seulement à partir de son heure (pour la date du jour)
+          import datetime, zoneinfo
+          maintenant = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Paris"))
+          if plan["date"] == maintenant.date().isoformat():
+              attente = [p["fichier"] for p in plan["publications"] if p.get("heure", 0) > maintenant.hour]
+              if attente:
+                  print("Plus tard dans la journée :", ", ".join(attente))
+              plan["publications"] = [p for p in plan["publications"] if p.get("heure", 0) <= maintenant.hour]
           json.dump(plan, open("sortie/plan.json", "w"), ensure_ascii=False, indent=1)
           PY
           reste=$(python3 -c "import json;print(len(json.load(open('sortie/plan.json'))['publications']))")
-          if [ "$reste" = 0 ]; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Déjà publié : on ne republie pas."; exit 0; fi
+          if [ "$reste" = 0 ]; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Rien de nouveau à publier pour l'instant (déjà publié ou prévu plus tard)."; exit 0; fi
           echo "deja=0" >> "$GITHUB_OUTPUT"
           for f in $(python3 -c "import json;[print(p['fichier']) for p in json.load(open('sortie/plan.json'))['publications']]"); do
             cp "sortie/$f" medias/

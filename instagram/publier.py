@@ -53,6 +53,7 @@ GRIS = (190, 190, 190)
 TELEPHONE = "06 26 14 59 49"
 SITE = "lasquisita.fr"
 HORAIRES = "17h30 – 20h30"
+HEURE_MATIN, HEURE_APRES_MIDI = 9, 16  # heures (Paris) des deux moments de publication
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
@@ -746,6 +747,11 @@ def preparer(jour, sortie):
         story_depuis_post(Image.open(sortie / pub["fichier"])).save(sortie / fichier, quality=90)
         plan["publications"].insert(plan["publications"].index(pub) + 1,
                                     {"type": "STORIES", "fichier": fichier, "legende": ""})
+
+    # deux moments dans la journée : la publication principale à 9 h, la découverte du jour à 16 h
+    autres = any("decouverte" not in p["fichier"] for p in plan["publications"])
+    for p in plan["publications"]:
+        p["heure"] = HEURE_APRES_MIDI if (autres and "decouverte" in p["fichier"]) else HEURE_MATIN
 
     (sortie / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     return plan
