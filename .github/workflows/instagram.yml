@@ -61,6 +61,10 @@ jobs:
         id: plan
         run: |
           n=$(python3 -c "import json;print(len(json.load(open('sortie/plan.json'))['publications']))")
+          heure=$(TZ=Europe/Paris date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$heure" -lt 7 ] || [ "$heure" -ge 21 ]; }; then
+            echo "Il est ${heure}h à Paris : pas de publication automatique la nuit."; n=0
+          fi
           echo "nombre=$n" >> "$GITHUB_OUTPUT"
           [ "$n" = 0 ] && python3 -c "import json;print('Rien à publier :', json.load(open('sortie/plan.json')).get('raison',''))" || true
 
