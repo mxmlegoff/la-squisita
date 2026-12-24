@@ -4,10 +4,8 @@ name: Publications Instagram
 # pizza de la semaine (samedi). Voir instagram/LISEZMOI.md.
 on:
   schedule:
-    - cron: "17 8 * * *"   # 8h17 UTC = 9h17 en hiver, 10h17 en été
-    - cron: "47 9 * * *"   # créneaux de secours : GitHub retarde ou saute parfois une exécution ;
-    - cron: "17 12 * * *"  # le journal (branche instagram-medias) évite toute double publication
-    - cron: "47 15 * * *"
+    - cron: "7,37 6-16 * * *"   # toutes les 30 min de 7h07 à 17h37 (hiver) : GitHub retarde ou saute souvent
+                               # ses tâches programmées ; le journal évite toute double publication
   workflow_dispatch:
     inputs:
       date:
