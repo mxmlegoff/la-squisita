@@ -50,3 +50,13 @@ publier deux fois la même chose.
 
 Polices : Playfair Display, Montserrat et Cormorant Garamond (licence SIL Open Font,
 fichiers OFL dans `instagram/fonts`).
+
+## Déclenchement à heure fixe (cron-job.org)
+
+Les tâches programmées de GitHub sont souvent en retard de plusieurs heures. Chaque
+jour à 9 h (heure de Paris), le service gratuit cron-job.org (tâche « Instagram La
+Squisita ») demande donc à GitHub de lancer la publication. Il utilise une clé GitHub
+limitée au droit « Actions » de ce dépôt, qui expire le 22 décembre 2027 : la recréer
+avant cette date et la remplacer dans l'en-tête Authorization de la tâche cron-job.org.
+Les créneaux GitHub (toutes les 30 min en journée) restent actifs en secours.
+
