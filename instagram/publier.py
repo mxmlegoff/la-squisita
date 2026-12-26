@@ -702,7 +702,8 @@ def preparer(jour, sortie):
 
     f = fermeture(jour, site)
     programme = any(p["fichier"].endswith("semaine.jpg") for p in plan["publications"])
-    if f and "vacances" in f["motif"].lower() and not programme:
+    deja_pizza = any(p["fichier"].endswith("-pizza.jpg") for p in plan["publications"])  # une seule pizza présentée par jour
+    if f and "vacances" in f["motif"].lower() and not programme and not deja_pizza:
         choix = decouverte(jour, site, eviter=pizza_du_samedi(jour)["nom"])
         infos = site["carte"].get(choix["nom"])
         if not infos:
